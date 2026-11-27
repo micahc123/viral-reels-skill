@@ -1,0 +1,53 @@
+/* toon2d: themes and grounds for the 2D toon styles (loaded after kit.css). */
+
+/* ---------- themes ---------- */
+.th-toon2d, .th-impact { --bg: #14111b; --bg2: #1d1826; --ink: #f4ede2; --accent: #d97757; --accent2: #f0a283; --card: #f4ede2; --line: #0c0a10;
+  --head: "Archivo Black"; --body: "Inter"; --capfont: "Archivo Black"; --capon: #f0a283; --captransform: uppercase; }
+.th-paper2d, .th-paper { --bg: #e9e0cf; --bg2: #f6efdf; --ink: #2b221d; --accent: #dd7452; --accent2: #f0b431; --card: #f6efdf; --line: #2b221d;
+  --head: "Fraunces"; --body: "Fredoka"; --capfont: "Fredoka"; --capon: #dd7452; --capoff: #2b221d; }
+
+/* captions: big, outlined, upper case on the ink look; a white pill on the paper look */
+.th-toon2d #caps, .th-impact #caps { top: 1380px; }
+.th-toon2d .chunk .w, .th-impact .chunk .w { font-weight: 400; font-size: 86px; -webkit-text-stroke: 15px #0c0a10; text-shadow: 0 9px 0 rgba(0,0,0,.5); letter-spacing: 1px; }
+.th-paper2d #caps, .th-paper #caps { top: 1415px; }
+.th-paper2d .chunk, .th-paper .chunk { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 940px; background: #fbf6ec; border: 6px solid #2b221d; border-radius: 999px; padding: 6px 34px 12px; box-shadow: 0 10px 0 rgba(43,34,29,.25); gap: 0 16px; }
+.th-paper2d .chunk .w, .th-paper .chunk .w { font-weight: 700; font-size: 56px; color: #2b221d; -webkit-text-stroke: 0; text-shadow: none; }
+.th-paper2d #finish, .th-paper #finish { background: radial-gradient(ellipse 95% 80% at 40% 35%, transparent 60%, rgba(70,45,25,.28) 100%); }
+.th-toon2d #finish, .th-impact #finish { background: radial-gradient(130% 95% at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%); }
+
+/* ---------- grounds ---------- */
+/* ink: dark plum ground, halftone dots toward the edges */
+.bg-toon2d, .bg-impact { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 45%, #1d1826 0%, var(--bg) 55%, #09070c 100%); }
+.bg-toon2d::after, .bg-impact::after { content: ""; position: absolute; inset: 0; opacity: .18;
+  background-image: radial-gradient(#f4ede2 1.6px, transparent 1.9px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(90% 70% at 50% 50%, transparent 35%, black 100%); mask-image: radial-gradient(90% 70% at 50% 50%, transparent 35%, black 100%); }
+/* paper: cream stock lit from the top left, soft fibre streaks, a faint dot grid (grain comes from the toon2d.js finish layer) */
+.bg-paper2d, .bg-paper { position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 45% at 25% 18%, rgba(255,250,238,.75), transparent 70%),
+    radial-gradient(rgba(43,34,29,.10) 2px, transparent 2.4px) 0 0 / 40px 40px,
+    var(--bg); }
+.bg-paper2d::after, .bg-paper::after { content: ""; position: absolute; inset: 0; opacity: .5;
+  background:
+    repeating-linear-gradient(97deg, rgba(120,90,55,.05) 0 2px, transparent 2px 23px),
+    repeating-linear-gradient(-8deg, rgba(255,250,240,.06) 0 3px, transparent 3px 41px),
+    radial-gradient(ellipse 95% 80% at 50% 45%, transparent 55%, rgba(90,60,30,.12) 100%); }
+
+/* ---------- pieces ---------- */
+.t2-title { position: absolute; left: 40px; right: 40px; text-align: center; font-family: "Archivo Black", sans-serif; line-height: .95; text-transform: uppercase; letter-spacing: 1px;
+  -webkit-text-stroke: 16px #0c0a10; paint-order: stroke fill; text-shadow: 10px 12px 0 #d97757, 10px 12px 0 #0c0a10; z-index: 28; }
+.t2-head { position: absolute; left: 60px; right: 60px; text-align: center; font-family: "Fraunces", serif; font-weight: 800; line-height: 1.05; color: #2b221d; z-index: 28; }
+.t2-head em { font-style: italic; color: #dd7452; position: relative; display: inline-block; }
+.t2-head .t2-swoosh { position: absolute; left: -4%; width: 108%; bottom: -26px; height: 34px; overflow: visible; }
+.t2-head .t2-swoosh path { fill: none; stroke: #dd7452; stroke-width: 9; stroke-linecap: round; }
+.t2-panel { position: absolute; border: 12px solid #0c0a10; border-radius: 18px; box-shadow: 14px 16px 0 #0c0a10; overflow: hidden; }
+.t2-panel::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#0c0a10 2.2px, transparent 2.6px); background-size: 14px 14px; opacity: .12; }
+.t2-halftone { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(#0c0a10 2.4px, transparent 2.8px); mix-blend-mode: multiply; z-index: 27; }
+/* a paper cut-out: lit rim top-left, contact shadow + soft long shadow */
+.t2-cut { filter: drop-shadow(-2px -2px 0 rgba(255,250,240,.55)) drop-shadow(3px 5px 0 rgba(60,40,25,.35)) drop-shadow(14px 22px 18px rgba(60,40,25,.28)); }
+.t2-card { position: absolute; background: var(--card); border: 9px solid var(--line); border-radius: 34px; padding: 36px 44px; color: var(--line);
+  font: 400 60px/1.1 var(--head); text-transform: uppercase; box-shadow: 14px 16px 0 var(--line); }
+.th-paper2d .t2-card, .th-paper .t2-card { font: 700 58px/1.1 var(--body); text-transform: none; }
+.th-paper2d .t2-card, .th-paper .t2-card { box-shadow: none; border-width: 7px; filter: drop-shadow(-2px -2px 0 rgba(255,250,240,.6)) drop-shadow(4px 6px 0 rgba(60,40,25,.35)) drop-shadow(16px 24px 20px rgba(60,40,25,.28)); }
+.t2-card .t2-k { color: var(--accent); }
+.t2-mono { font-family: "JBM", monospace; }

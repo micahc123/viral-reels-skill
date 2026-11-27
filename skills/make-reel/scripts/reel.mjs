@@ -2,7 +2,7 @@
 // viral-reels: one idea -> a finished 9:16 reel. Zero npm installs: Node 18+, ffmpeg, and npx (HyperFrames renders the HTML).
 //
 //   node reel.mjs doctor                      check your machine and which voice engine will be used
-//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
+//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox|toon2d|paper2d]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
 //   node reel.mjs voice <dir>                 voice every line (ElevenLabs > Fish > free system voice) + word timings
 //   node reel.mjs mix <dir>                   synth SFX, place them, add optional music, master to -14 LUFS
 //   node reel.mjs build <dir>                 write <dir>/index.html (the HyperFrames composition)
@@ -20,6 +20,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = path.join(HERE, "..", "template");
 // 3D styles live in their own skill folder next to this one (skills/style-<name>/template), so the CLI can route to them by style name
 const STYLE3D = { ricks: "style-ricks", toon3d: "style-ricks", roblox: "style-roblox", blocky: "style-roblox" };
+// 2D add-on styles: scenes.js as usual, plus the style's own kit (skills/style-<name>/template) loaded before scenes.js
+const STYLE2D = { toon2d: "style-toon2d", impact: "style-toon2d", paper2d: "style-toon2d", paper: "style-toon2d" };
+const style2dDir = (style) => {
+  const dir = path.join(HERE, "..", "..", STYLE2D[style], "template");
+  if (!fs.existsSync(path.join(dir, "toon2d.js"))) die(`style "${style}" needs the ${STYLE2D[style]} skill next to make-reel (missing ${dir})`);
+  return dir;
+};
 const style3dDir = (style) => {
   const dir = path.join(HERE, "..", "..", STYLE3D[style], "template");
   if (!fs.existsSync(path.join(dir, "engine.js"))) die(`style "${style}" needs the ${STYLE3D[style]} skill next to make-reel (missing ${dir})`);
@@ -66,7 +73,7 @@ function pickEngine(reel) {
   const want = (reel.voice && reel.voice.engine) || "auto";
   if (want !== "auto") return want;
   if (process.env.ELEVENLABS_API_KEY) return "elevenlabs";
-  if (process.env.FISH_API_KEY) return "fish";
+  if (process.env.FISH_API_KEY || process.env.FISH_AUDIO_API_KEY) return "fish";
   if (process.platform === "darwin") return "say";
   if (process.platform === "win32") return "windows";
   if (has("espeak-ng") || has("espeak")) return "espeak";
@@ -84,7 +91,7 @@ function doctor() {
   const eng = pickEngine({});
   rows.push([eng !== "none", `voice engine: ${eng}`, "set ELEVENLABS_API_KEY or FISH_API_KEY, or install espeak-ng"]);
   for (const [ok, what, fix] of rows) console.log(`${ok ? "OK  " : "MISSING"} ${what}${ok ? "" : "  ->  " + fix}`);
-  console.log(`keys seen: ELEVENLABS_API_KEY ${process.env.ELEVENLABS_API_KEY ? "yes" : "no"} · FISH_API_KEY ${process.env.FISH_API_KEY ? "yes" : "no"} (values never printed)`);
+  console.log(`keys seen: ELEVENLABS_API_KEY ${process.env.ELEVENLABS_API_KEY ? "yes" : "no"} · FISH_API_KEY ${process.env.FISH_API_KEY || process.env.FISH_AUDIO_API_KEY ? "yes" : "no"} (values never printed)`);
   if (rows.some((r) => !r[0])) process.exit(1);
 }
 
@@ -131,6 +138,24 @@ STARTERS.roblox = { voice: { engine: "auto", say: "Daniel", rate: 215, elevenlab
     { say: "The next day, a new kid sat next to him.", scene: "newkid" },
     { say: "And his number went up to one.", scene: "one", sfx: "ding" }] };
 STARTERS.blocky = STARTERS.roblox;
+STARTERS.toon2d = { voice: { engine: "auto", say: "Daniel", rate: 210, elevenlabs: "TX3LPaxmHKxFdv7VOQHJ", speed: 1.1 }, capmode: "word", lines: [
+    { say: "You can now make viral 2D toon reels from one line.", scene: "hook" },
+    { say: "Speed lines. Smears. Impact frames.", scene: "fx", sfx: "whip" },
+    { say: "Your own agent, who finishes the boring stuff in one hit.", scene: "kill" },
+    { say: "It writes the script, records the voice and times every hit to the word.", scene: "how" },
+    { say: "And it's free.", scene: "end" }],
+  // word-timed hits: combos (kill-*, impact, powerup) expand into whip + hit + boom layers, see SFX_COMBO
+  sfx: [{ at: "toon", name: "powerup", gain: -6 }, { at: "smears", name: "slash", gain: -8 }, { at: "impact", name: "impact", gain: -5 },
+    { at: "finishes", name: "kill-katana", gain: -4 }, { at: "script", name: "pop" }, { at: "voice", name: "pop" }, { at: "word", name: "impact", gain: -8 },
+    { at: "free", name: "impact", gain: -4 }, { at: "free", name: "stamp", gain: -6 }] };
+STARTERS.impact = STARTERS.toon2d;
+STARTERS.paper2d = { voice: { engine: "auto", say: "Samantha", rate: 200, speed: 1.1 }, capmode: "word", lines: [
+    { say: "Your iPhone can read any screen out loud, for free.", scene: "hook" },
+    { say: "Open Settings, Accessibility, then Spoken Content.", scene: "steps" },
+    { say: "Turn on Speak Screen.", scene: "toggle", sfx: "pop" },
+    { say: "Now swipe down from the top with two fingers, on any page.", scene: "swipe", sfx: "whoosh" },
+    { say: "And it reads the whole thing to you.", scene: "payoff", sfx: "ding" }] };
+STARTERS.paper = STARTERS.paper2d;
 function newReel(slug) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) die("slug must be lowercase letters, numbers and dashes");
   const style = flag("style", "cartoon");
@@ -140,8 +165,8 @@ function newReel(slug) {
   fs.mkdirSync(d, { recursive: true });
   const st = STARTERS[style];
   writeJSON(path.join(d, "reel.json"), {
-    title: slug.replace(/-/g, " "), style, voice: st.voice, captions: true, tail: 1.0, gap: 0.12,
-    lines: st.lines, sfx: [], music: null, coverAt: 0.6,
+    title: slug.replace(/-/g, " "), style, voice: st.voice, captions: true, tail: 1.0, gap: 0.12, ...(st.capmode ? { capmode: st.capmode } : {}),
+    lines: st.lines, sfx: st.sfx || [], music: null, coverAt: 0.6,
     caption: "Write the Instagram caption here. First line = the hook.", hashtags: ["#animation", "#reels"],
   });
   const ids = [...new Set(st.lines.map((l) => l.scene))];
@@ -149,6 +174,12 @@ function newReel(slug) {
     const starter = path.join(style3dDir(style), "..", "starter", "story.js");
     fs.copyFileSync(starter, path.join(d, "story.js"));
     console.log(`created ${d}\n  edit reel.json (lines) and story.js (places + one R.shot per scene id), then: node reel.mjs all ${path.relative(process.cwd(), d)}`);
+    return;
+  }
+  if (STYLE2D[style]) {
+    const starter = path.join(style2dDir(style), "..", "starter", /^paper/.test(style) ? "paper.js" : "scenes.js");
+    fs.copyFileSync(starter, path.join(d, "scenes.js"));
+    console.log(`created ${d}\n  edit reel.json (lines) and scenes.js (one SC["id"] per scene, T.* for the toon kit), then: node reel.mjs all ${path.relative(process.cwd(), d)}`);
     return;
   }
   fs.writeFileSync(path.join(d, "scenes.js"), `// One function per scene id in reel.json. ({ cam, scene, s, e, lines }) -> add things to cam, animate them on tl.
@@ -179,8 +210,8 @@ async function ttsLine(engine, reel, text, outWav, tmp) {
   }
   const raw = path.join(tmp, "raw");
   if (engine === "fish") {
-    const headers = { Authorization: `Bearer ${process.env.FISH_API_KEY}`, "Content-Type": "application/json", model: v.fishModel || "s1" };
-    const body = { text, format: "wav", latency: "normal" };
+    const headers = { Authorization: `Bearer ${process.env.FISH_API_KEY || process.env.FISH_AUDIO_API_KEY}`, "Content-Type": "application/json", model: v.fishModel || "s1" };
+    const body = { text, format: "wav", latency: "normal", ...(v.speed ? { prosody: { speed: Math.min(1.3, Math.max(0.7, +v.speed)), volume: 0 } } : {}) };
     const ref = v.fish || process.env.FISH_VOICE_ID; if (ref) body.reference_id = ref;
     const r = await fetch("https://api.fish.audio/v1/tts", { method: "POST", headers, body: JSON.stringify(body) });
     if (!r.ok) die(`Fish Audio ${r.status}: ${(await r.text()).slice(0, 300)} (check your key and credits)`);
@@ -281,6 +312,42 @@ const SFX = {
   type() { const n = Math.floor(SR * 0.5), o = new Float32Array(n), c = SFX.click();
     [0, 0.09, 0.16, 0.27, 0.35].forEach((t, k) => { const at = Math.floor(t * SR); for (let i = 0; i < c.length && at + i < n; i++) o[at + i] += c[i] * (0.6 + 0.4 * (k % 2)); }); return o; },
 };
+// impact sounds for the 2D toon styles (all synthesised here: short, no sustained high tones)
+const tanh = Math.tanh;
+Object.assign(SFX, {
+  whip() { const n = Math.floor(SR * 0.24), r = rng(11), o = new Float32Array(n); let lp = 0, hp = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, env = Math.pow(Math.sin(Math.PI * Math.pow(x, 0.45)), 2), c = 0.08 + 0.5 * x; lp += c * (r() - lp); hp = lp - hp * 0.2; o[i] = hp * env * 1.6; } return o; },
+  slash() { const n = Math.floor(SR * 0.32), r = rng(13), o = new Float32Array(n); let lp = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, x = i / n; lp += 0.55 * (r() - lp); const ring = (Math.sin(2 * Math.PI * 2650 * t) + 0.7 * Math.sin(2 * Math.PI * 3890 * t) + 0.4 * Math.sin(2 * Math.PI * 5230 * t)) * Math.exp(-x * 16) * 0.35;
+      o[i] = ((r() - lp) * Math.exp(-x * 9) + ring) * Math.min(1, i / 40); } return o; },
+  hit() { const n = Math.floor(SR * 0.3), r = rng(17), o = new Float32Array(n); let ph = 0, lp = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, f = 140 * Math.pow(0.35, x); ph += (2 * Math.PI * f) / SR; lp += 0.3 * (r() - lp); o[i] = tanh(2.4 * (Math.sin(ph) * Math.exp(-x * 7) + lp * Math.exp(-x * 30) * 1.2)); } return o; },
+  boom() { const n = Math.floor(SR * 1.1), r = rng(19), o = new Float32Array(n); let ph = 0, lp = 0, lp2 = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, f = 30 + 90 * Math.pow(0.08, x); ph += (2 * Math.PI * f) / SR; lp += 0.02 * (r() - lp); lp2 += 0.2 * (r() - lp2);
+      o[i] = tanh(1.8 * (Math.sin(ph) * Math.exp(-x * 3.2) + lp * 9 * Math.exp(-x * 2.5) + lp2 * Math.exp(-x * 40) * 0.8)); } return o; },
+  charge() { const n = Math.floor(SR * 1.2), r = rng(23), o = new Float32Array(n); let ph = 0, lp = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, f = 55 + 120 * x * x; ph += (2 * Math.PI * f) / SR; lp += (0.01 + 0.06 * x) * (r() - lp);
+      const crackle = r() > 0.9985 - 0.004 * x ? r() * 0.8 : 0; o[i] = (Math.sin(ph) * 0.5 + Math.sin(ph * 2.01) * 0.2 + lp * 6 + crackle) * Math.pow(x, 1.4) * Math.min(1, (n - i) / 300); } return o; },
+  shatter() { const n = Math.floor(SR * 0.8), r = rng(29), o = new Float32Array(n); let hp = 0, prev = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, nz = r(); hp = nz - prev; prev = nz; o[i] = hp * Math.exp(-x * 7) * 0.6; }
+    for (let k = 0; k < 22; k++) { const at = Math.floor((Math.abs(r()) * 0.55) * SR), f = 2200 + Math.abs(r()) * 2600, len = Math.floor(SR * 0.04);
+      for (let j = 0; j < len && at + j < n; j++) o[at + j] += Math.sin((2 * Math.PI * f * j) / SR) * Math.exp(-j / (len / 5)) * 0.35; } return o; },
+  zap() { const n = Math.floor(SR * 0.7), r = rng(31), o = new Float32Array(n); let ph = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, f = 420 * Math.pow(0.4, x) + 30 * Math.sin(i / 90); ph += (2 * Math.PI * f) / SR; const saw = (ph / Math.PI) % 2 - 1;
+      o[i] = tanh(1.6 * (saw * 0.5 + r() * 0.35)) * Math.exp(-x * 3) * Math.min(1, i / 200); } return o; },
+  stamp() { const n = Math.floor(SR * 0.22), r = rng(37), o = new Float32Array(n); let ph = 0;
+    for (let i = 0; i < n; i++) { const x = i / n, f = 210 * Math.pow(0.5, x); ph += (2 * Math.PI * f) / SR; o[i] = Math.sin(ph) * Math.exp(-x * 10) + r() * Math.exp(-x * 60) * 0.7; } return o; },
+});
+// layered recipes: one name in reel.json, several sounds around the hit (offset seconds, gain dB)
+const SFX_COMBO = {
+  impact: [["hit", 0, 0], ["boom", 0, -3]],
+  "kill-katana": [["whip", -0.45, -4], ["whip", -0.2, -2], ["slash", -0.02, 0], ["boom", 0, -1], ["shatter", 0.04, -8]],
+  "kill-ko": [["whip", -0.28, -3], ["hit", 0, 0], ["boom", 0, -2], ["whip", 0.1, -8]],
+  "kill-dropkick": [["whip", -0.42, -3], ["hit", 0, 0], ["boom", 0, -1], ["shatter", 0.03, -5]],
+  "kill-stomp": [["whip", -0.5, -4], ["boom", 0, 0], ["hit", 0, -2], ["thud", 0.05, -4]],
+  "kill-beam": [["charge", -1.0, -4], ["zap", -0.04, -2], ["boom", 0, 0]],
+  powerup: [["charge", -1.2, -3], ["hit", 0, 0], ["boom", 0, 0]],
+};
 function makeSfx(dir) {
   fs.mkdirSync(dir, { recursive: true });
   for (const [k, fn] of Object.entries(SFX)) { const f = path.join(dir, k + ".wav"); if (!fs.existsSync(f)) wav(f, fn()); }
@@ -321,7 +388,8 @@ function mix(d) {
   if (reel.autoWhoosh !== false) scenes.slice(1).forEach((s) => cues.push({ name: "swish", t: s.s - 0.12, gain: -14 }));
   reel.lines.forEach((L, i) => { [].concat(L.sfx || []).forEach((n) => cues.push({ name: n, t: timing.lines[i].s - 0.02, gain: -9 })); });
   (reel.sfx || []).forEach((c) => cues.push({ name: c.name, t: wordTime(words, c.at, c.after || 0) + (c.offset || 0), gain: c.gain ?? -9 }));
-  for (const c of cues) if (!SFX[c.name]) die(`unknown sfx "${c.name}". Have: ${Object.keys(SFX).join(", ")}`);
+  for (let i = cues.length - 1; i >= 0; i--) { const c = cues[i], combo = SFX_COMBO[c.name]; if (combo) cues.splice(i, 1, ...combo.map(([name, dt, g]) => ({ name, t: c.t + dt, gain: c.gain + g }))); }
+  for (const c of cues) if (!SFX[c.name]) die(`unknown sfx "${c.name}". Have: ${Object.keys(SFX).join(", ")}, ${Object.keys(SFX_COMBO).join(", ")}`);
   const D = timing.D, args = ["-y", "-v", "error", "-i", path.join(d, "vo.wav")];
   const parts = [`[0]apad=whole_dur=${D},atrim=0:${D}[vo]`]; let ins = 1;
   const labels = ["[vo]"];
@@ -349,6 +417,8 @@ function build(d) {
   const kit = path.join(d, "_kit"); fs.rmSync(kit, { recursive: true, force: true });
   fs.cpSync(TEMPLATE, kit, { recursive: true });
   const style = reel.style || "cartoon", D = timing.D;
+  const s2d = STYLE2D[style] ? style2dDir(style) : null;
+  if (s2d) fs.cpSync(s2d, path.join(kit, "style"), { recursive: true });
   const scenes = sceneList(reel, timing, words);
   const src = fs.readFileSync(path.join(d, "scenes.js"), "utf8");
   for (const s of scenes) if (!src.includes(`SC["${s.id}"]`) && !src.includes(`SC.${s.id} `) && !src.includes(`SC.${s.id}=`)) console.warn(`WARN scenes.js has no SC["${s.id}"]`);
@@ -363,7 +433,7 @@ function build(d) {
   <meta name="viewport" content="width=1080, height=1920" />
   <title>${(reel.title || "reel").replace(/</g, "")}</title>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <link rel="stylesheet" href="_kit/kit.css" />
+  <link rel="stylesheet" href="_kit/kit.css" />${s2d ? `\n  <link rel="stylesheet" href="_kit/style/toon2d.css" />` : ""}
   <style>#root{${vars}}${reel.css || ""}</style>
 </head>
 <body>
@@ -377,8 +447,9 @@ ${clips}
     window.WORDS = ${JSON.stringify(words.map(([w, s, e]) => [w, s, e]))};
     window.SCENES = ${JSON.stringify(scenes.map(({ id, s, e, lines }) => ({ id, s, e, lines })))};
     window.CAPTIONS = ${reel.captions !== false};
+    window.CAPMODE = "${reel.capmode || ""}";
   </script>
-  <script src="_kit/kit.js"></script>
+  <script src="_kit/kit.js"></script>${s2d ? `\n  <script src="_kit/style/toon2d.js"></script>` : ""}
   <script src="scenes.js"></script>
   <script src="_kit/runner.js"></script>
 </body>

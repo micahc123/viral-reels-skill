@@ -18,7 +18,7 @@ It needs Node 18+, ffmpeg and npx. It prints which voice engine it will use. Nev
 
 ## 1. Pick the format and style (don't stall on questions)
 If the idea is clear, decide and go. Say what you chose in one line.
-- **Style**: `cartoon` (story, characters), `tech` (dark UI, terminals, charts), `doc` (mini documentary: warm, serif, archival), `kids` (bright, bouncy, simple words), `ricks` (3D cartoon story short: 2D cartoon people in a painted three.js world; read the `style-ricks` skill, it uses `story.js` instead of `scenes.js`), `roblox` (Roblox-style story short: blocky avatars, glowing chest numbers, chat bubbles in a blocky three.js world; read the `style-roblox` skill, it also uses `story.js`). Recipes are in `references/styles.md`. Any other look works too: override the theme colours, or set `"background": false` and draw your own.
+- **Style**: `cartoon` (story, characters), `tech` (dark UI, terminals, charts), `doc` (mini documentary: warm, serif, archival), `kids` (bright, bouncy, simple words), `ricks` (3D cartoon story short: 2D cartoon people in a painted three.js world; read the `style-ricks` skill, it uses `story.js` instead of `scenes.js`), `roblox` (Roblox-style story short: blocky avatars, glowing chest numbers, chat bubbles in a blocky three.js world; read the `style-roblox` skill, it also uses `story.js`), `toon2d` (2D toon impact reel: speed lines, smears, impact frames, a suited agent who one-shots a "boring task"; read the `style-toon2d` skill, it uses `scenes.js` plus the toon kit `T`), `paper2d` (paper cut-out explainer with a reacting critter; also the `style-toon2d` skill). Recipes are in `references/styles.md`. Any other look works too: override the theme colours, or set `"background": false` and draw your own.
 - **Length**: 15-40 s. Shorter is better for a first reel.
 - If the user gives only a niche, run the `ideas` skill first, or pick the strongest idea yourself.
 
@@ -36,7 +36,7 @@ node "$SK/scripts/reel.mjs" new <slug> --style cartoon
 Edit `reels/<slug>/reel.json`:
 - `lines[]`: `{ "say": "...", "scene": "<scene id>", "sfx": "pop" }`. Lines next to each other with the same `scene` share that scene. A scene id can't come back later.
 - `sfx[]`: extra hits on spoken words: `{ "at": "three", "after": 10, "name": "pop", "gain": -9 }`. `after` = only match that word after this many seconds.
-- Sound names: `whoosh swish pop click thud ding boing riser type`. A soft swish is added on every scene change automatically (`"autoWhoosh": false` turns it off).
+- Sound names: `whoosh swish pop click thud ding boing riser type`, the hit sounds `whip slash hit boom charge shatter zap stamp`, and combos that layer them on one word: `impact powerup kill-katana kill-ko kill-dropkick kill-stomp kill-beam`. A soft swish is added on every scene change automatically (`"autoWhoosh": false` turns it off).
 - `voice`: `{ "engine": "auto" | "elevenlabs" | "fish" | "say", "say": "Samantha", "rate": 195, "elevenlabs": "<voice id>", "fish": "<voice id>" }`.
 - `music`: `null`, or `{ "path": "music.mp3", "gain": -18 }`, but only a track the user owns or has a licence for. It ducks under the voice automatically.
 - `theme`: optional colour overrides, e.g. `{ "accent": "#ff3d7f", "bg": "#101010" }`.

@@ -52,6 +52,22 @@ Set `"style"` in reel.json. Each style sets colours, fonts and a background. Eve
 - Voice: fast and flat (say: Daniel 210-220; ElevenLabs: a young narrator, `"speed": 1.1`).
 - Good for: "in this world..." stories, what-if rules, short twists with a dark last line.
 
+## toon2d: 2D toon impact reel
+- Look: a dark plum ink ground with halftone at the edges, big outlined upper-case titles, a suited agent (shades, quiff, earpiece, badge) in coral and ink, white or inverted impact frames on the big hits.
+- Picture: `scenes.js` with the toon kit `T` (`T.impact`, `T.kill`, `T.agent`, `T.powerup`, `T.title`, `T.speed`, `T.smear`). Full guide: the `style-toon2d` skill (`skills/style-toon2d/SKILL.md`, `docs/api.md`, `docs/story.md`).
+- Scenes: power-up hook, three short nouns with one effect each, a "boring task" finished in one hit (`T.kill`), three slammed cards, a stamp on the payoff.
+- Motion: every hit on its word (`W`), 2-4 impact frames per reel, slammed titles cleared before the next one.
+- Sound: the combos `powerup`, `impact`, `kill-katana` (or `kill-ko`, `kill-dropkick`, `kill-stomp`, `kill-beam`) cued on the hit word. Captions: `"capmode": "word"`.
+- Voice: fast (say: Daniel 210; paid voices `"speed": 1.1`).
+- Good for: "you can now..." launches, tool promos, "this kills that chore" reels.
+
+## paper2d: paper cut-out explainer
+- Look: cream paper lit from the top left, flat cut-outs with a soft paper shadow (`t2-cut`), a serif headline with a swoosh under one word, a white pill caption, a small square critter.
+- Picture: `scenes.js` with `T.headline`, `T.critter`, `T.burst`, `T.sunburst`, `T.sparkles`, `T.confetti` (the `style-toon2d` skill).
+- Scenes: the surprising fact, the exact steps as cards, the switch flipping, the gesture, the payoff with confetti.
+- Sound: `pop` on each card, `ding` on the result, a soft `whoosh` on gestures. No impact frames.
+- Good for: phone and app tips, calm how-tos, "did you know" facts.
+
 ## Any other style
 - Change the colours: `"theme": { "bg": "#111", "bg2": "#222", "ink": "#fff", "accent": "#ff3d7f" }`.
 - Draw your own world: `"background": false`, then add your own layers in each scene (gradients, SVG hills, a room).

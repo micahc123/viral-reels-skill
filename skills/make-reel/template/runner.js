@@ -13,6 +13,7 @@
     const caps = document.getElementById("caps"), chunks = []; let cur = [];
     const cs = getComputedStyle(document.getElementById("root"));
     const ON = (cs.getPropertyValue("--capon") || cs.getPropertyValue("--accent2")).trim() || "#ffd23f";
+    const OFF = cs.getPropertyValue("--capoff").trim() || "#ffffff"; // idle word colour (dark on light caption pills)
     // "word" mode (3D story styles): one word at a time, two or three when they are short, hard swaps
     const ONE = window.CAPMODE === "word", MAXN = ONE ? 3 : 3, MAXC = ONE ? 9 : 16;
     WORDS.forEach((w, i) => {
@@ -30,7 +31,7 @@
       gsap.set(el, { autoAlpha: 0 });
       tl.set(el, { autoAlpha: 1 }, t0); tl.set(el, { autoAlpha: 0 }, t1);
       if (!ONE) tl.fromTo(el, { scale: 0.85 }, { scale: 1, duration: 0.14, ease: "back.out(3)", immediateRender: false }, t0);
-      spans.forEach((sp, j) => { gsap.set(sp, { color: "#ffffff" }); tl.set(sp, { color: ON }, Math.max(0, ch[j][1] - 0.02)); if (j < spans.length - 1) tl.set(sp, { color: "#ffffff" }, Math.max(0.005, ch[j + 1][1] - 0.02)); });
+      spans.forEach((sp, j) => { gsap.set(sp, { color: OFF }); tl.set(sp, { color: ON }, Math.max(0, ch[j][1] - 0.02)); if (j < spans.length - 1) tl.set(sp, { color: OFF }, Math.max(0.005, ch[j + 1][1] - 0.02)); });
     });
   }
   tl.set({}, {}, D);

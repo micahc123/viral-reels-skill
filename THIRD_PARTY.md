@@ -2,7 +2,7 @@
 
 Everything in this repo is our own code under the MIT licence (see `LICENSE`), except the items below.
 No music, sound files, images, 3D models or video from anyone else are included: sound effects are
-synthesized in code, and the 3D sets, props, textures and characters are all drawn or built in code.
+synthesized in code (including the toon2d hit sounds: whip, slash, hit, boom, charge, shatter, zap, stamp), and the 3D sets, props, textures and characters, the toon2d agent, targets, critter and effects are all drawn or built in code.
 
 ## Bundled in the repo
 
