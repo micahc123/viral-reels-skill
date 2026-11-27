@@ -2,7 +2,7 @@
 // viral-reels: one idea -> a finished 9:16 reel. Zero npm installs: Node 18+, ffmpeg, and npx (HyperFrames renders the HTML).
 //
 //   node reel.mjs doctor                      check your machine and which voice engine will be used
-//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
+//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
 //   node reel.mjs voice <dir>                 voice every line (ElevenLabs > Fish > free system voice) + word timings
 //   node reel.mjs mix <dir>                   synth SFX, place them, add optional music, master to -14 LUFS
 //   node reel.mjs build <dir>                 write <dir>/index.html (the HyperFrames composition)
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = path.join(HERE, "..", "template");
 // 3D styles live in their own skill folder next to this one (skills/style-<name>/template), so the CLI can route to them by style name
-const STYLE3D = { ricks: "style-ricks", toon3d: "style-ricks" };
+const STYLE3D = { ricks: "style-ricks", toon3d: "style-ricks", roblox: "style-roblox", blocky: "style-roblox" };
 const style3dDir = (style) => {
   const dir = path.join(HERE, "..", "..", STYLE3D[style], "template");
   if (!fs.existsSync(path.join(dir, "engine.js"))) die(`style "${style}" needs the ${STYLE3D[style]} skill next to make-reel (missing ${dir})`);
@@ -117,6 +117,20 @@ const STARTERS = {
     { say: "And park rangers there still raise the British flag.", scene: "flag", sfx: "pop" }] },
 };
 STARTERS.toon3d = STARTERS.ricks;
+STARTERS.roblox = { voice: { engine: "auto", say: "Daniel", rate: 215, elevenlabs: "TX3LPaxmHKxFdv7VOQHJ", speed: 1.1 }, lines: [
+    { say: "In this world, the number on your chest shows how many of your friends are fake.", scene: "hook", sfx: "pop" },
+    { say: "Mia has two. Pretty normal.", scene: "mia" },
+    { say: "Jake has forty one. He has no idea.", scene: "jake", sfx: "boing" },
+    { say: "But this morning, Noah woke up with a zero.", scene: "wake", sfx: "ding" },
+    { say: "Zero fake friends. Not a single one.", scene: "cheer", sfx: "pop" },
+    { say: "He ran to school to show everyone.", scene: "run", sfx: "swish" },
+    { say: "Nobody even looked at him.", scene: "nobody" },
+    { say: "He waved at the kids by the lockers. They walked away.", scene: "lockers" },
+    { say: "That's when Noah got it.", scene: "realize" },
+    { say: "To have fake friends, you need friends first.", scene: "punch", sfx: "thud" },
+    { say: "The next day, a new kid sat next to him.", scene: "newkid" },
+    { say: "And his number went up to one.", scene: "one", sfx: "ding" }] };
+STARTERS.blocky = STARTERS.roblox;
 function newReel(slug) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) die("slug must be lowercase letters, numbers and dashes");
   const style = flag("style", "cartoon");
@@ -155,7 +169,7 @@ async function ttsLine(engine, reel, text, outWav, tmp) {
     const id = v.elevenlabs || process.env.ELEVENLABS_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb";
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}/with-timestamps?output_format=mp3_44100_128`, {
       method: "POST", headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ text, model_id: v.model || "eleven_multilingual_v2", voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3 } }),
+      body: JSON.stringify({ text, model_id: v.model || "eleven_multilingual_v2", voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3, ...(v.speed ? { speed: v.speed } : {}) } }),
     });
     if (!r.ok) die(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 300)} (check your key and credits)`);
     const j = await r.json();
@@ -382,12 +396,15 @@ ${clips}
 const THREE_V = "0.169.0", POSTPRO_V = "6.39.5";
 function build3d(d, reel, timing, words) {
   const style = reel.style, D = timing.D;
-  if (!fs.existsSync(path.join(d, "story.js"))) die("story.js missing (3D styles use story.js instead of scenes.js)");
+  // optional: "footage": "studio.mp4" in reel.json puts your own recorded video (e.g. from a game engine) under the captions instead of the 3D engine
+  const footage = reel.footage ? String(reel.footage) : null;
+  if (footage && !fs.existsSync(path.join(d, footage))) die(`footage file not found: ${footage} (put it in the reel folder)`);
+  if (!footage && !fs.existsSync(path.join(d, "story.js"))) die("story.js missing (3D styles use story.js instead of scenes.js)");
   const kit = path.join(d, "_kit"); fs.rmSync(kit, { recursive: true, force: true }); fs.cpSync(TEMPLATE, kit, { recursive: true });
   const toon = path.join(d, "_toon"); fs.rmSync(toon, { recursive: true, force: true }); fs.cpSync(style3dDir(style), toon, { recursive: true });
   const scenes = sceneList(reel, timing, words);
-  const src = fs.readFileSync(path.join(d, "story.js"), "utf8");
-  for (const s of scenes) if (!src.includes(`"${s.id}"`) && !src.includes(`'${s.id}'`)) console.warn(`WARN story.js has no R.shot("${s.id}", ...)`);
+  const src = footage ? "" : fs.readFileSync(path.join(d, "story.js"), "utf8");
+  if (!footage) for (const s of scenes) if (!src.includes(`"${s.id}"`) && !src.includes(`'${s.id}'`)) console.warn(`WARN story.js has no R.shot("${s.id}", ...)`);
   const vars = Object.entries(reel.theme || {}).map(([k, v]) => `--${k}:${v};`).join("");
   const cdn = "https://cdn.jsdelivr.net/npm";
   fs.writeFileSync(path.join(d, "index.html"), `<!doctype html>
@@ -406,7 +423,7 @@ function build3d(d, reel, timing, words) {
 </head>
 <body>
   <div id="root" class="th-${style}" data-composition-id="main" data-start="0" data-duration="${D}" data-width="1080" data-height="1920" data-fps="30">
-    <div id="world" class="clip" data-start="0" data-duration="${D}" data-track-index="1" style="position:absolute;inset:0"><canvas id="toon" width="1080" height="1920"></canvas><div id="toonflash"></div></div>
+    ${footage ? `<video id="footage" class="clip" src="${footage.replace(/"/g, "")}" data-start="0" data-duration="${D}" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover"></video>` : `<div id="world" class="clip" data-start="0" data-duration="${D}" data-track-index="1" style="position:absolute;inset:0"><canvas id="toon" width="1080" height="1920"></canvas><div id="toonflash"></div></div>`}
     <div id="capclip" class="clip" data-start="0" data-duration="${D}" data-track-index="5" style="position:absolute;inset:0;z-index:50"><div id="caps"></div></div>
     <div id="finclip" class="clip" data-start="0" data-duration="${D}" data-track-index="6" style="position:absolute;inset:0;z-index:60"><div id="finish"></div></div>
   </div>
@@ -419,16 +436,16 @@ function build3d(d, reel, timing, words) {
   </script>
   <script src="_kit/kit.js"></script>
   <script src="_kit/runner.js"></script>
-  <script type="module">
+  ${footage ? "<script>window.__toonReady && window.__toonReady();</script>" : `<script type="module">
     import { start } from "./_toon/engine.js";
     // a mistake in story.js shows up as a red message and stops the render, instead of a silent hang
     const fail = (e) => { console.error("story.js failed:", e && e.stack || e); document.body.insertAdjacentHTML("beforeend", '<pre style="position:absolute;top:80px;left:40px;right:40px;z-index:99;color:#fff;background:#b00;font:28px monospace;white-space:pre-wrap;padding:20px">' + String(e && e.stack || e).replace(/</g, "&lt;") + "</pre>"); if (window.__toonReady) window.__toonReady(); };
     import("./story.js").then(() => start()).catch(fail);
-  </script>
+  </script>`}
 </body>
 </html>
 `);
-  console.log(`index.html (3D, ${style}): ${scenes.length} scenes, ${D} s (${scenes.map((s) => `${s.id} ${s.s.toFixed(1)}`).join(" · ")})`);
+  console.log(`index.html (3D, ${style}${footage ? ", footage " + footage : ""}): ${scenes.length} scenes, ${D} s (${scenes.map((s) => `${s.id} ${s.s.toFixed(1)}`).join(" · ")})`);
   const lint = run("npx", ["-y", HF, "lint", d]);
   const noise = /warning\(s\)|timeline_track_too_dense|nested_structure_needs_subcomposition|audio_file_without_element|skills out of date|skills update|^\s+Fix:/;
   const out = (lint.out + lint.err).split("\n").filter((l) => /error|⚠|✖/i.test(l) && !noise.test(l)).slice(0, 12).join("\n");

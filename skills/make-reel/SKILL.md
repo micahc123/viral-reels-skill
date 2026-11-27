@@ -18,7 +18,7 @@ It needs Node 18+, ffmpeg and npx. It prints which voice engine it will use. Nev
 
 ## 1. Pick the format and style (don't stall on questions)
 If the idea is clear, decide and go. Say what you chose in one line.
-- **Style**: `cartoon` (story, characters), `tech` (dark UI, terminals, charts), `doc` (mini documentary: warm, serif, archival), `kids` (bright, bouncy, simple words), `ricks` (3D cartoon story short: 2D cartoon people in a painted three.js world; read the `style-ricks` skill, it uses `story.js` instead of `scenes.js`). Recipes are in `references/styles.md`. Any other look works too: override the theme colours, or set `"background": false` and draw your own.
+- **Style**: `cartoon` (story, characters), `tech` (dark UI, terminals, charts), `doc` (mini documentary: warm, serif, archival), `kids` (bright, bouncy, simple words), `ricks` (3D cartoon story short: 2D cartoon people in a painted three.js world; read the `style-ricks` skill, it uses `story.js` instead of `scenes.js`), `roblox` (Roblox-style story short: blocky avatars, glowing chest numbers, chat bubbles in a blocky three.js world; read the `style-roblox` skill, it also uses `story.js`). Recipes are in `references/styles.md`. Any other look works too: override the theme colours, or set `"background": false` and draw your own.
 - **Length**: 15-40 s. Shorter is better for a first reel.
 - If the user gives only a niche, run the `ideas` skill first, or pick the strongest idea yourself.
 

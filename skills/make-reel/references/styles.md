@@ -43,6 +43,15 @@ Set `"style"` in reel.json. Each style sets colours, fonts and a background. Eve
 - Voice: one dry, deadpan narrator (say: Daniel 195-205; ElevenLabs: a calm British storyteller).
 - Good for: strange true history, "the only casualty was...", tiny causes with huge results.
 
+## roblox: Roblox-style story short
+- Look: blocky avatars (block bodies, round-cylinder heads with drawn faces, chunky hair) in a bright blocky 3D world (studded grass, a street with houses, a bedroom, a school hall, obby platforms), soft shadows, a glow on bright things, blurred backgrounds.
+- Picture: written in `story.js` (one `R.shot` per scene id), not `scenes.js`. Full guide: the `style-roblox` skill (`skills/style-roblox/SKILL.md`, `docs/api.md`).
+- Scenes: a crowd showing the rule, one kid reacting, a glowing number on a chest that changes on a word, a chat bubble, a run across town, the same kid alone on an empty plate.
+- Motion: every shot moves (`frame.move`), a cut on every line, a shake on the punch word, confetti on wins.
+- Sound: `pop` on the rule, `ding` when a number changes, `thud` on the punch line. Captions: one to three big words at a time, low on the screen.
+- Voice: fast and flat (say: Daniel 210-220; ElevenLabs: a young narrator, `"speed": 1.1`).
+- Good for: "in this world..." stories, what-if rules, short twists with a dark last line.
+
 ## Any other style
 - Change the colours: `"theme": { "bg": "#111", "bg2": "#222", "ink": "#fff", "accent": "#ff3d7f" }`.
 - Draw your own world: `"background": false`, then add your own layers in each scene (gradients, SVG hills, a room).

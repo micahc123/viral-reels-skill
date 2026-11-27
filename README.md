@@ -2,12 +2,13 @@
 
 Type one idea. Get a finished vertical reel: script, voice, animation, captions, sound effects and an MP4 ready for Instagram, TikTok or Shorts.
 
-It works for cartoon stories, tech explainers, mini documentaries, kids' animation and 3D cartoon story shorts. The whole reel is made in code (HTML + GSAP + three.js, rendered by HyperFrames), so there's no editing app and no timeline.
+It works for cartoon stories, tech explainers, mini documentaries, kids' animation, 3D cartoon story shorts and Roblox-style story shorts. The whole reel is made in code (HTML + GSAP + three.js, rendered by HyperFrames), so there's no editing app and no timeline.
 
-**Four skills:**
+**Five skills:**
 - `make-reel`: one idea in, a finished 1080x1920 reel out. It writes the script, records the voice (with your ElevenLabs or Fish Audio key, or your computer's free built-in voice), animates every scene, times the captions to each word, adds sound effects, renders the MP4 and checks it (size, loudness, black or frozen frames, hook timing).
 - `ideas`: finds the reel formats that are working in your niche and gives you 10 ideas with hooks.
 - `style-ricks`: the 3D cartoon story style. Flat 2D cartoon people with ink outlines walk around a painted 3D world (towns, fields, rivers, ships, rooms), with gliding cameras, blurred backgrounds, pop-up signs and a deadpan narrator telling a strange true story. It runs in the browser: no Blender.
+- `style-roblox`: the Roblox-style story short. Blocky avatar characters with drawn faces act out a narrated "in this world..." story in a blocky 3D world (studded grass, streets, bedrooms, school halls), with glowing numbers on their chests, chat bubbles, pop-up text and confetti. It runs in the browser: no Roblox Studio, no Blender. Everything is built in code; no Roblox assets.
 - `post-reel`: gets the reel onto Instagram. Either a ready-to-post folder (video + cover + caption) you upload or schedule in the app, or publish and schedule it through Meta's Graph API with your own token.
 
 See `skills/make-reel/examples/stale-bread/` for a reel this made from one line: "your fridge makes bread go stale faster".
@@ -22,9 +23,11 @@ Set the style with `--style` (or just say it in your request):
 | `doc` | A warm mini documentary: serif titles, archival look. |
 | `kids` | Bright, bouncy, simple words. |
 | `ricks` | 3D cartoon story shorts: 2D cartoon people in a painted 3D world. Comes with a full example story (the Pig War of 1859). Also called `toon3d`. |
+| `roblox` | Roblox-style story shorts: blocky avatars in a blocky 3D world, glowing chest numbers, chat bubbles. Comes with a full example story ("The Zero"). Also called `blocky`. |
 
 ```
 /viral-reels:make-reel a ricks reel about the war that started over a pig
+/viral-reels:make-reel a roblox reel: in this world, your chest shows how many friends are fake
 ```
 
 ## Install (3 steps)
@@ -44,7 +47,7 @@ Set the style with `--style` (or just say it in your request):
    ```
    Your video lands in `reels/<name>/out/`. The first render downloads the renderer (about a minute). After that, a 30 s reel renders in about a minute on a normal laptop.
 
-No plugins? Clone the repo and copy the four folders from `skills/` into `~/.claude/skills/` (keep `make-reel` and `style-ricks` side by side). Ask the same way.
+No plugins? Clone the repo and copy the folders from `skills/` into `~/.claude/skills/` (keep `make-reel`, `style-ricks` and `style-roblox` side by side). Ask the same way.
 
 ## Better voice (optional)
 The free built-in voice works on Mac, Windows and Linux, but it sounds robotic. For a natural voice, make a file called `.env` in the folder you work in and add one key:
@@ -70,4 +73,4 @@ Ask "post this reel" (`/viral-reels:post-reel`).
 This is the free lite version. The full kit (more styles and series formats, the method for cloning the style of any reel, and the Megaedit plugin) comes with **Megamedia Labs** on Skool: https://www.skool.com/mega-media-labs-6489/about
 
 ## Licences
-Code: MIT. Fonts in `skills/make-reel/template/fonts/`: SIL Open Font License (texts included). GSAP, three.js (MIT) and postprocessing (Zlib) load from a CDN under their own licences. HyperFrames is downloaded by `npx` on first render. Every third-party piece is listed in `THIRD_PARTY.md`.
+Code: MIT. "Roblox" is a trademark of Roblox Corporation; this kit is not affiliated with or endorsed by Roblox, and the `roblox` style uses no Roblox assets (its characters and worlds are built in code). Fonts in `skills/make-reel/template/fonts/`: SIL Open Font License (texts included). GSAP, three.js (MIT) and postprocessing (Zlib) load from a CDN under their own licences. HyperFrames is downloaded by `npx` on first render. Every third-party piece is listed in `THIRD_PARTY.md`.

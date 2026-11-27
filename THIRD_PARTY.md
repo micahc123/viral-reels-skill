@@ -19,6 +19,12 @@ synthesized in code, and the 3D sets, props, textures and characters are all dra
 | What | How | Licence |
 |---|---|---|
 | GSAP 3.13 | jsDelivr CDN | GSAP standard "no charge" licence |
-| three.js 0.169.0 | jsDelivr CDN (ricks style) | MIT |
-| postprocessing 6.39.5 | jsDelivr CDN (ricks style) | Zlib |
+| three.js 0.169.0 (incl. its `RoundedBoxGeometry` addon) | jsDelivr CDN (ricks and roblox styles) | MIT |
+| postprocessing 6.39.5 | jsDelivr CDN (ricks and roblox styles) | Zlib |
 | HyperFrames | `npx hyperframes` | its own licence, downloaded on first use |
+
+## Trademarks
+
+"Roblox" is a trademark of Roblox Corporation. The `roblox` style is named after the look it imitates ("Roblox-style").
+It is not made by, affiliated with or endorsed by Roblox, and it contains no Roblox assets: its avatars, faces,
+sets and props are original and built in code.

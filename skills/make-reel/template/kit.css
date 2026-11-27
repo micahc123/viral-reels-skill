@@ -14,6 +14,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 .th-tech    { --bg: #0b0d12; --bg2: #141824; --ink: #f2f4f8; --accent: #3df0a1; --accent2: #6aa8ff; --card: #161b27; --head: "Archivo Black"; --body: "Inter"; --line: #2a3142; }
 .th-doc     { --capon: #e8b04a; --bg: #1a1612; --bg2: #2a231b; --ink: #f3e9d8; --accent: #e8b04a; --accent2: #c2593b; --card: #efe4cf; --head: "Fraunces"; --body: "Inter"; --line: #6b5a44; }
 .th-ricks, .th-toon3d { --bg: #8fb8e8; --ink: #241726; --accent: #ffb547; --accent2: #ffffff; --capon: #ffffff; --head: "Archivo Black"; --body: "Inter"; --capfont: "Archivo Black"; }
+.th-roblox, .th-blocky { --bg: #6fb3ff; --ink: #14151c; --accent: #3dff4a; --accent2: #ffffff; --capon: #ffe14d; --head: "Fredoka"; --body: "Fredoka"; --capfont: "Fredoka"; }
 .th-kids    { --bg: #fff4d6; --bg2: #ffe3ef; --ink: #2b2140; --accent: #ff4f9a; --accent2: #2ec4b6; --card: #fff; --head: "Fredoka"; --body: "Fredoka"; --line: #2b2140; }
 
 /* ---------- scene layers ---------- */
@@ -59,4 +60,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 .th-ricks #caps, .th-toon3d #caps { top: 1290px; }
 .th-ricks .chunk .w, .th-toon3d .chunk .w { font-weight: 400; font-size: 80px; -webkit-text-stroke: 13px #000; text-shadow: none; letter-spacing: 0.5px; }
 .th-ricks #finish, .th-toon3d #finish { background: none; }
+.th-roblox #caps, .th-blocky #caps { top: 1390px; }
+.th-roblox .chunk .w, .th-blocky .chunk .w { font-weight: 700; font-size: 92px; -webkit-text-stroke: 16px #000; text-shadow: 0 7px 0 rgba(0,0,0,.45); letter-spacing: 0.5px; }
+.th-roblox #finish, .th-blocky #finish { background: none; }
 #finish { position: absolute; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse 95% 80% at 50% 48%, transparent 62%, rgba(0,0,0,.25) 100%); }
