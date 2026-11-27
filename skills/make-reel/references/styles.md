@@ -34,6 +34,15 @@ Set `"style"` in reel.json. Each style sets colours, fonts and a background. Eve
 - Voice: slow and warm (say: Samantha 170-180). Simple words, one fact per line.
 - Good for: animal facts, counting, letters, "why is the sky blue".
 
+## ricks: 3D cartoon story short
+- Look: flat 2D cartoon people with ink outlines in a painted three.js world (town, field, river, room, stage), ink lines on everything, blurred backgrounds, day or golden light.
+- Picture: written in `story.js` (one `R.shot` per scene id), not `scenes.js`. Full guide: the `style-ricks` skill (`skills/style-ricks/SKILL.md`, `docs/api.md`).
+- Scenes: a person reacting in a place, crowds facing off, a wooden sign popping on the number, a canvas drawing (a map, an animal, a flag).
+- Motion: gliding camera on every shot, a slow push-in, a shake on the punch word, hops and expression changes on spoken words.
+- Sound: `thud` on the hook, `pop` on signs, `ding` on the twist. Captions: one to three big words at a time (`"capmode": "word"`, the default here).
+- Voice: one dry, deadpan narrator (say: Daniel 195-205; ElevenLabs: a calm British storyteller).
+- Good for: strange true history, "the only casualty was...", tiny causes with huge results.
+
 ## Any other style
 - Change the colours: `"theme": { "bg": "#111", "bg2": "#222", "ink": "#fff", "accent": "#ff3d7f" }`.
 - Draw your own world: `"background": false`, then add your own layers in each scene (gradients, SVG hills, a room).

@@ -2,14 +2,30 @@
 
 Type one idea. Get a finished vertical reel: script, voice, animation, captions, sound effects and an MP4 ready for Instagram, TikTok or Shorts.
 
-It works for cartoon stories, tech explainers, mini documentaries and kids' animation. The whole reel is made in code (HTML + GSAP, rendered by HyperFrames), so there's no editing app and no timeline.
+It works for cartoon stories, tech explainers, mini documentaries, kids' animation and 3D cartoon story shorts. The whole reel is made in code (HTML + GSAP + three.js, rendered by HyperFrames), so there's no editing app and no timeline.
 
-**Three skills:**
+**Four skills:**
 - `make-reel`: one idea in, a finished 1080x1920 reel out. It writes the script, records the voice (with your ElevenLabs or Fish Audio key, or your computer's free built-in voice), animates every scene, times the captions to each word, adds sound effects, renders the MP4 and checks it (size, loudness, black or frozen frames, hook timing).
 - `ideas`: finds the reel formats that are working in your niche and gives you 10 ideas with hooks.
+- `style-ricks`: the 3D cartoon story style. Flat 2D cartoon people with ink outlines walk around a painted 3D world (towns, fields, rivers, ships, rooms), with gliding cameras, blurred backgrounds, pop-up signs and a deadpan narrator telling a strange true story. It runs in the browser: no Blender.
 - `post-reel`: gets the reel onto Instagram. Either a ready-to-post folder (video + cover + caption) you upload or schedule in the app, or publish and schedule it through Meta's Graph API with your own token.
 
 See `skills/make-reel/examples/stale-bread/` for a reel this made from one line: "your fridge makes bread go stale faster".
+
+## Styles
+Set the style with `--style` (or just say it in your request):
+
+| Style | What you get |
+|---|---|
+| `cartoon` | A story with flat, ink-outlined characters in a bright 2D world. |
+| `tech` | Dark UI, terminals, code and charts. |
+| `doc` | A warm mini documentary: serif titles, archival look. |
+| `kids` | Bright, bouncy, simple words. |
+| `ricks` | 3D cartoon story shorts: 2D cartoon people in a painted 3D world. Comes with a full example story (the Pig War of 1859). Also called `toon3d`. |
+
+```
+/viral-reels:make-reel a ricks reel about the war that started over a pig
+```
 
 ## Install (3 steps)
 1. **Install Node and ffmpeg** (skip any you have):
@@ -28,7 +44,7 @@ See `skills/make-reel/examples/stale-bread/` for a reel this made from one line:
    ```
    Your video lands in `reels/<name>/out/`. The first render downloads the renderer (about a minute). After that, a 30 s reel renders in about a minute on a normal laptop.
 
-No plugins? Clone the repo and copy the three folders from `skills/` into `~/.claude/skills/`. Ask the same way.
+No plugins? Clone the repo and copy the four folders from `skills/` into `~/.claude/skills/` (keep `make-reel` and `style-ricks` side by side). Ask the same way.
 
 ## Better voice (optional)
 The free built-in voice works on Mac, Windows and Linux, but it sounds robotic. For a natural voice, make a file called `.env` in the folder you work in and add one key:
@@ -48,10 +64,10 @@ Ask "post this reel" (`/viral-reels:post-reel`).
 ## What it can't do
 - It can't promise views. The idea and the first 3 seconds decide that.
 - It doesn't use copyrighted characters, music or footage. Bring your own music if you want a track.
-- 3D worlds, cloning the exact style of a reel you like, and more character packs aren't in this lite kit (see below).
+- Cloning the exact style of a reel you like, and more character packs, aren't in this lite kit (see below).
 
 ## Want the full kit?
-This is the free lite version. The full kit (3D cartoon worlds, more styles and series formats, the method for cloning the style of any reel, and the Megaedit plugin) comes with **Megamedia Labs** on Skool: https://www.skool.com/mega-media-labs-6489/about
+This is the free lite version. The full kit (more styles and series formats, the method for cloning the style of any reel, and the Megaedit plugin) comes with **Megamedia Labs** on Skool: https://www.skool.com/mega-media-labs-6489/about
 
 ## Licences
-Code: MIT. Fonts in `skills/make-reel/template/fonts/`: SIL Open Font License (texts included). GSAP loads from a CDN under its own free licence. HyperFrames is downloaded by `npx` on first render.
+Code: MIT. Fonts in `skills/make-reel/template/fonts/`: SIL Open Font License (texts included). GSAP, three.js (MIT) and postprocessing (Zlib) load from a CDN under their own licences. HyperFrames is downloaded by `npx` on first render. Every third-party piece is listed in `THIRD_PARTY.md`.

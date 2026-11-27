@@ -2,7 +2,7 @@
 // viral-reels: one idea -> a finished 9:16 reel. Zero npm installs: Node 18+, ffmpeg, and npx (HyperFrames renders the HTML).
 //
 //   node reel.mjs doctor                      check your machine and which voice engine will be used
-//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids]   start reels/<slug>/ (reel.json + scenes.js)
+//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
 //   node reel.mjs voice <dir>                 voice every line (ElevenLabs > Fish > free system voice) + word timings
 //   node reel.mjs mix <dir>                   synth SFX, place them, add optional music, master to -14 LUFS
 //   node reel.mjs build <dir>                 write <dir>/index.html (the HyperFrames composition)
@@ -18,6 +18,13 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = path.join(HERE, "..", "template");
+// 3D styles live in their own skill folder next to this one (skills/style-<name>/template), so the CLI can route to them by style name
+const STYLE3D = { ricks: "style-ricks", toon3d: "style-ricks" };
+const style3dDir = (style) => {
+  const dir = path.join(HERE, "..", "..", STYLE3D[style], "template");
+  if (!fs.existsSync(path.join(dir, "engine.js"))) die(`style "${style}" needs the ${STYLE3D[style]} skill next to make-reel (missing ${dir})`);
+  return dir;
+};
 const HF = process.env.HYPERFRAMES_VERSION ? `hyperframes@${process.env.HYPERFRAMES_VERSION}` : "hyperframes@0.9.102";
 const SR = 48000;
 
@@ -96,7 +103,20 @@ const STARTERS = {
   kids: { voice: { engine: "auto", say: "Samantha", rate: 180 }, lines: [
     { say: "Did you know an octopus has three hearts?", scene: "hook", sfx: "boing" },
     { say: "Let's count them together!", scene: "count", sfx: "pop" }] },
+  ricks: { voice: { engine: "auto", say: "Daniel", rate: 200 }, lines: [
+    { say: "In 1859, America and Britain nearly went to war over one pig.", scene: "hook", sfx: "thud" },
+    { say: "Both countries claimed the same small island.", scene: "island", sfx: "pop" },
+    { say: "One morning, an American farmer caught a British company's pig eating his potatoes.", scene: "potatoes" },
+    { say: "So he shot it.", scene: "shot", sfx: "thud" },
+    { say: "He offered ten dollars. The British wanted one hundred.", scene: "money", sfx: "ding" },
+    { say: "America sent soldiers. Britain sent three warships.", scene: "armies", sfx: "swish" },
+    { say: "By August, four hundred and sixty one Americans faced over two thousand British troops.", scene: "standoff" },
+    { say: "Then the British admiral refused to start a war over a pig.", scene: "admiral", sfx: "boing" },
+    { say: "So both armies stayed. For twelve years.", scene: "stayed" },
+    { say: "The only casualty was the pig.", scene: "casualty", sfx: "ding" },
+    { say: "And park rangers there still raise the British flag.", scene: "flag", sfx: "pop" }] },
 };
+STARTERS.toon3d = STARTERS.ricks;
 function newReel(slug) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) die("slug must be lowercase letters, numbers and dashes");
   const style = flag("style", "cartoon");
@@ -111,6 +131,12 @@ function newReel(slug) {
     caption: "Write the Instagram caption here. First line = the hook.", hashtags: ["#animation", "#reels"],
   });
   const ids = [...new Set(st.lines.map((l) => l.scene))];
+  if (STYLE3D[style]) {
+    const starter = path.join(style3dDir(style), "..", "starter", "story.js");
+    fs.copyFileSync(starter, path.join(d, "story.js"));
+    console.log(`created ${d}\n  edit reel.json (lines) and story.js (places + one R.shot per scene id), then: node reel.mjs all ${path.relative(process.cwd(), d)}`);
+    return;
+  }
   fs.writeFileSync(path.join(d, "scenes.js"), `// One function per scene id in reel.json. ({ cam, scene, s, e, lines }) -> add things to cam, animate them on tl.
 // s/e = scene start/end in seconds. W("word", s) = when that word is spoken. Helpers: see the kit reference in the skill.
 ${ids.map((id) => `SC["${id}"] = ({ cam, s, e }) => {
@@ -304,6 +330,7 @@ function mix(d) {
 // ---------- build ----------
 function build(d) {
   const reel = loadReel(d), timing = readJSON(path.join(d, "timing.json")), words = readJSON(path.join(d, "words.json"));
+  if (STYLE3D[reel.style]) return build3d(d, reel, timing, words);
   if (!fs.existsSync(path.join(d, "scenes.js"))) die("scenes.js missing");
   const kit = path.join(d, "_kit"); fs.rmSync(kit, { recursive: true, force: true });
   fs.cpSync(TEMPLATE, kit, { recursive: true });
@@ -346,6 +373,63 @@ ${clips}
   console.log(`index.html: ${scenes.length} scenes, ${D} s (${scenes.map((s) => `${s.id} ${s.s.toFixed(1)}`).join(" · ")})`);
   const lint = run("npx", ["-y", HF, "lint", d]);
   // structural hints (sub-compositions, "no <audio>": we add the audio with ffmpeg after rendering) are expected here
+  const noise = /warning\(s\)|timeline_track_too_dense|nested_structure_needs_subcomposition|audio_file_without_element|skills out of date|skills update|^\s+Fix:/;
+  const out = (lint.out + lint.err).split("\n").filter((l) => /error|⚠|✖/i.test(l) && !noise.test(l)).slice(0, 12).join("\n");
+  console.log(lint.ok ? "lint: ok" + (out ? "\n" + out : "") : "lint problems:\n" + out);
+}
+
+// 3D styles: one WebGL canvas (three.js, drawn by the style's engine) under the same captions and timeline
+const THREE_V = "0.169.0", POSTPRO_V = "6.39.5";
+function build3d(d, reel, timing, words) {
+  const style = reel.style, D = timing.D;
+  if (!fs.existsSync(path.join(d, "story.js"))) die("story.js missing (3D styles use story.js instead of scenes.js)");
+  const kit = path.join(d, "_kit"); fs.rmSync(kit, { recursive: true, force: true }); fs.cpSync(TEMPLATE, kit, { recursive: true });
+  const toon = path.join(d, "_toon"); fs.rmSync(toon, { recursive: true, force: true }); fs.cpSync(style3dDir(style), toon, { recursive: true });
+  const scenes = sceneList(reel, timing, words);
+  const src = fs.readFileSync(path.join(d, "story.js"), "utf8");
+  for (const s of scenes) if (!src.includes(`"${s.id}"`) && !src.includes(`'${s.id}'`)) console.warn(`WARN story.js has no R.shot("${s.id}", ...)`);
+  const vars = Object.entries(reel.theme || {}).map(([k, v]) => `--${k}:${v};`).join("");
+  const cdn = "https://cdn.jsdelivr.net/npm";
+  fs.writeFileSync(path.join(d, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>${(reel.title || "reel").replace(/</g, "")}</title>
+  <script type="importmap">
+    { "imports": { "three": "${cdn}/three@${THREE_V}/build/three.module.js", "three/addons/": "${cdn}/three@${THREE_V}/examples/jsm/", "postprocessing": "${cdn}/postprocessing@${POSTPRO_V}/build/index.js" } }
+  </script>
+  <script src="${cdn}/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="_kit/kit.css" />
+  <style>#toon{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}#toonflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#root{${vars}}${reel.css || ""}</style>
+  <script>window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {}; window.__hf.buildReady.toon = new Promise((r) => (window.__toonReady = r));</script>
+</head>
+<body>
+  <div id="root" class="th-${style}" data-composition-id="main" data-start="0" data-duration="${D}" data-width="1080" data-height="1920" data-fps="30">
+    <div id="world" class="clip" data-start="0" data-duration="${D}" data-track-index="1" style="position:absolute;inset:0"><canvas id="toon" width="1080" height="1920"></canvas><div id="toonflash"></div></div>
+    <div id="capclip" class="clip" data-start="0" data-duration="${D}" data-track-index="5" style="position:absolute;inset:0;z-index:50"><div id="caps"></div></div>
+    <div id="finclip" class="clip" data-start="0" data-duration="${D}" data-track-index="6" style="position:absolute;inset:0;z-index:60"><div id="finish"></div></div>
+  </div>
+  <script>
+    window.D = ${D};
+    window.WORDS = ${JSON.stringify(words.map(([w, s, e]) => [w, s, e]))};
+    window.SCENES = ${JSON.stringify(scenes.map(({ id, s, e, lines }) => ({ id, s, e, lines })))};
+    window.CAPTIONS = ${reel.captions !== false};
+    window.CAPMODE = "${reel.capmode || "word"}";
+  </script>
+  <script src="_kit/kit.js"></script>
+  <script src="_kit/runner.js"></script>
+  <script type="module">
+    import { start } from "./_toon/engine.js";
+    // a mistake in story.js shows up as a red message and stops the render, instead of a silent hang
+    const fail = (e) => { console.error("story.js failed:", e && e.stack || e); document.body.insertAdjacentHTML("beforeend", '<pre style="position:absolute;top:80px;left:40px;right:40px;z-index:99;color:#fff;background:#b00;font:28px monospace;white-space:pre-wrap;padding:20px">' + String(e && e.stack || e).replace(/</g, "&lt;") + "</pre>"); if (window.__toonReady) window.__toonReady(); };
+    import("./story.js").then(() => start()).catch(fail);
+  </script>
+</body>
+</html>
+`);
+  console.log(`index.html (3D, ${style}): ${scenes.length} scenes, ${D} s (${scenes.map((s) => `${s.id} ${s.s.toFixed(1)}`).join(" · ")})`);
+  const lint = run("npx", ["-y", HF, "lint", d]);
   const noise = /warning\(s\)|timeline_track_too_dense|nested_structure_needs_subcomposition|audio_file_without_element|skills out of date|skills update|^\s+Fix:/;
   const out = (lint.out + lint.err).split("\n").filter((l) => /error|⚠|✖/i.test(l) && !noise.test(l)).slice(0, 12).join("\n");
   console.log(lint.ok ? "lint: ok" + (out ? "\n" + out : "") : "lint problems:\n" + out);
