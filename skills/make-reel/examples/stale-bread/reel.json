@@ -6,16 +6,16 @@
   "tail": 1.0,
   "gap": 0.1,
   "lines": [
-    { "say": "Your fridge is making your bread go stale faster.", "scene": "hook", "sfx": "thud" },
-    { "say": "Stale bread isn't dry. It's crystals.", "scene": "crystals", "sfx": "pop" },
+    { "say": "Your fridge is making your bread go stale faster.", "scene": "hook", "sfx": "thud-1" },
+    { "say": "Stale bread isn't dry. It's crystals.", "scene": "crystals", "sfx": "click-soft-1" },
     { "say": "As bread cools, the starch inside slowly packs back into hard little crystals.", "scene": "zoom" },
     { "say": "And cold speeds that up. In the fridge, bread goes stale about three times faster.", "scene": "cold" },
-    { "say": "The freezer is so cold the starch can't move at all, so it stays soft.", "scene": "freezer", "sfx": "ding" },
+    { "say": "The freezer is so cold the starch can't move at all, so it stays soft.", "scene": "freezer", "sfx": "notification-knock" },
     { "say": "So keep it on the counter, or freeze it. Never the fridge.", "scene": "rule" }
   ],
   "sfx": [
-    { "at": "three", "after": 10, "name": "pop" },
-    { "at": "Never", "name": "thud", "gain": -6 }
+    { "at": "three", "after": 10, "name": "click-soft-1" },
+    { "at": "Never", "name": "thud-1", "gain": -6 }
   ],
   "music": null,
   "coverAt": 0.7,

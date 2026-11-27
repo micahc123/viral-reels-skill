@@ -89,8 +89,9 @@ SC["stat"] = ({ cam, scene, s, e }) => {
 
 ## Sound and voice
 
-Same as make-reel. Good cues for this style: `type` under the prompt, `click` on a cursor click or a toggle,
-`pop` on a card or a check, `whoosh` on an iris, `ding` on the payoff number. Keep them quiet (gain -10 to -14):
+Same as make-reel (the free SFX pack, `sfx/README.md`). Good cues for this style: `typing-long` under the prompt,
+`tap-1` or `toggle-on` on a cursor click or a toggle, `click-soft-1` or `card-flip-1` on a card or a check,
+`whoosh-air-2` on an iris, `notification-knock` on the payoff number. Keep them quiet (gain -10 to -14):
 this style is clean, not loud. Voice: ElevenLabs if `ELEVENLABS_API_KEY` is set, Fish Audio if `FISH_API_KEY` is
 set, otherwise the free system voice. A calm, clear narrator at `"speed": 1.05` fits.
 

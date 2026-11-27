@@ -2,7 +2,7 @@
 
 Everything in this repo is our own code under the MIT licence (see `LICENSE`), except the items below.
 No music, sound files, images, 3D models or video from anyone else are included: sound effects are
-synthesized in code (including the toon2d hit sounds: whip, slash, hit, boom, charge, shatter, zap, stamp), and the 3D sets, props, textures and characters, the toon2d agent, targets, critter and effects, and the motion style's cards, charts, icons and video player are all drawn or built in code.
+synthesized in code (the 60-sound pack in `sfx/` is made by `sfx/make_sfx.py` from noise, sines and filters, no samples, and is released as CC0 1.0, see `sfx/LICENSE`; the toon2d hit sounds are made in `reel.mjs`: whip, slash, hit, boom, charge, shatter, zap, stamp), and the 3D sets, props, textures and characters, the toon2d agent, targets, critter and effects, and the motion style's cards, charts, icons and video player are all drawn or built in code.
 
 ## Bundled in the repo
 

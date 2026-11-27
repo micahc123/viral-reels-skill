@@ -13,6 +13,8 @@ It works for cartoon stories, tech explainers, mini documentaries, kids' animati
 - `style-motion`: UI motion infographic reels. Clean white and grid data stories with numbers that roll like an odometer, charts that draw themselves and selection boxes; UI cards that fly in and float tilted in 3D; a prompt box that types and a cursor that clicks; a floating video player on a soft pastel ground; and captions at the top that land word by word, with an italic serif on the words you stress. All drawn in code.
 - `post-reel`: gets the reel onto Instagram. Either a ready-to-post folder (video + cover + caption) you upload or schedule in the app, or publish and schedule it through Meta's Graph API with your own token.
 
+**Plus a free sound-effects pack** (`sfx/`): 60 whooshes, impacts, UI clicks, glitches, cartoon sounds and transitions, 48 kHz 24-bit WAV, all synthesized in code by us and released as **CC0** (use them anywhere, no credit needed). `make-reel` uses them by default; the list is in `sfx/README.md`.
+
 See `skills/make-reel/examples/stale-bread/` for a reel this made from one line: "your fridge makes bread go stale faster".
 
 ## Styles
@@ -81,4 +83,4 @@ Ask "post this reel" (`/viral-reels:post-reel`).
 This is the free lite version. The full kit (more styles and series formats, the method for cloning the style of any reel, and the Megaedit plugin) comes with **Megamedia Labs** on Skool: https://www.skool.com/mega-media-labs-6489/about
 
 ## Licences
-Code: MIT. "Roblox" is a trademark of Roblox Corporation; this kit is not affiliated with or endorsed by Roblox, and the `roblox` style uses no Roblox assets (its characters and worlds are built in code). Fonts in `skills/make-reel/template/fonts/` and `skills/style-motion/template/fonts/`: SIL Open Font License (texts included). GSAP, three.js (MIT) and postprocessing (Zlib) load from a CDN under their own licences. HyperFrames is downloaded by `npx` on first render. Every third-party piece is listed in `THIRD_PARTY.md`.
+Code: MIT. Sound effects in `sfx/`: CC0 1.0 (public domain), made by us in code (`sfx/make_sfx.py`). "Roblox" is a trademark of Roblox Corporation; this kit is not affiliated with or endorsed by Roblox, and the `roblox` style uses no Roblox assets (its characters and worlds are built in code). Fonts in `skills/make-reel/template/fonts/` and `skills/style-motion/template/fonts/`: SIL Open Font License (texts included). GSAP, three.js (MIT) and postprocessing (Zlib) load from a CDN under their own licences. HyperFrames is downloaded by `npx` on first render. Every third-party piece is listed in `THIRD_PARTY.md`.

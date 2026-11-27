@@ -34,9 +34,10 @@ Read `references/script.md`. The short version:
 node "$SK/scripts/reel.mjs" new <slug> --style cartoon
 ```
 Edit `reels/<slug>/reel.json`:
-- `lines[]`: `{ "say": "...", "scene": "<scene id>", "sfx": "pop" }`. Lines next to each other with the same `scene` share that scene. A scene id can't come back later.
-- `sfx[]`: extra hits on spoken words: `{ "at": "three", "after": 10, "name": "pop", "gain": -9 }`. `after` = only match that word after this many seconds.
-- Sound names: `whoosh swish pop click thud ding boing riser type`, the hit sounds `whip slash hit boom charge shatter zap stamp`, and combos that layer them on one word: `impact powerup kill-katana kill-ko kill-dropkick kill-stomp kill-beam`. A soft swish is added on every scene change automatically (`"autoWhoosh": false` turns it off).
+- `lines[]`: `{ "say": "...", "scene": "<scene id>", "sfx": "click-soft-1" }`. Lines next to each other with the same `scene` share that scene. A scene id can't come back later.
+- `sfx[]`: extra hits on spoken words: `{ "at": "three", "after": 10, "name": "punch-1", "gain": -9 }`. `after` = only match that word after this many seconds.
+- Sound names come from the **free SFX pack** in `sfx/` at the plugin root (60 sounds we synthesised, CC0; the list and a one-line use for each is in `sfx/README.md`, or run `node "$SK/scripts/reel.mjs" sfx`). Folders: `whoosh/` (fast, slow, air, cloth, swipe), `impact/` (punch, thud, slam, sub-boom, metal, glass-crack), `ui/` (soft clicks, taps, toggles, notification knocks, typing, camera shutter, card flips), `glitch/`, `cartoon/` (boing, squash, zips, thumps), `transition/` (hit-stop duck, dot-wipe, page-turn). Use the bare name (`"punch-1"`) or `"impact/punch-1"`. Old names still work and map into the pack (`pop`→`click-soft-1`, `ding`→`notification-knock`, `swish`→`whoosh-swipe-1`, `riser`→`whoosh-slow-1` ...). The toon2d hit sounds `whip slash hit boom charge shatter zap stamp` and the combos `impact powerup kill-katana kill-ko kill-dropkick kill-stomp kill-beam` are still made in code. A soft swipe is added on every scene change automatically (`"autoWhoosh": false` turns it off).
+- Sound taste: fewer UI sounds is better. Never bubbly/bloopy pops, chimes, dings, risers or sustained high tones; a soft woody click, a whoosh or a low thud says it better. Keep SFX about 8-10 dB under the voice (gain -9 to -14).
 - `voice`: `{ "engine": "auto" | "elevenlabs" | "fish" | "say", "say": "Samantha", "rate": 195, "elevenlabs": "<voice id>", "fish": "<voice id>" }`.
 - `music`: `null`, or `{ "path": "music.mp3", "gain": -18 }`, but only a track the user owns or has a licence for. It ducks under the voice automatically.
 - `theme`: optional colour overrides, e.g. `{ "accent": "#ff3d7f", "bg": "#101010" }`.
@@ -68,7 +69,7 @@ Rules that make it look good:
 
 ## 6. Sound, build, look
 ```bash
-node "$SK/scripts/reel.mjs" mix   reels/<slug>     # sfx + optional music, mastered to -14 LUFS
+node "$SK/scripts/reel.mjs" mix   reels/<slug>     # SFX from the free pack + optional music, mastered to -14 LUFS
 node "$SK/scripts/reel.mjs" build reels/<slug>     # index.html + HyperFrames lint
 node "$SK/scripts/reel.mjs" snap  reels/<slug>     # stills: every scene's first moment + middle -> out/snaps.jpg
 ```

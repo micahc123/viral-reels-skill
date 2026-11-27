@@ -4,7 +4,8 @@
 //   node reel.mjs doctor                      check your machine and which voice engine will be used
 //   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox|toon2d|paper2d|motion]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
 //   node reel.mjs voice <dir>                 voice every line (ElevenLabs > Fish > free system voice) + word timings
-//   node reel.mjs mix <dir>                   synth SFX, place them, add optional music, master to -14 LUFS
+//   node reel.mjs mix <dir>                   place SFX (the free CC0 pack in sfx/), add optional music, master to -14 LUFS
+//   node reel.mjs sfx                         list the sound names you can use
 //   node reel.mjs build <dir>                 write <dir>/index.html (the HyperFrames composition)
 //   node reel.mjs snap <dir>                  render a few still frames to <dir>/out/snaps/ to look at before the full render
 //   node reel.mjs render <dir> [--workers 2]  render, add the audio, write out/<slug>.mp4 + cover.jpg + caption.txt
@@ -104,63 +105,63 @@ function doctor() {
 // ---------- new ----------
 const STARTERS = {
   cartoon: { voice: { engine: "auto", say: "Samantha", rate: 190 }, lines: [
-    { say: "This little guy has one job.", scene: "hook", sfx: "pop" },
+    { say: "This little guy has one job.", scene: "hook", sfx: "click-soft-1" },
     { say: "Keep the whole town awake.", scene: "town" },
-    { say: "But one morning, he forgot.", scene: "twist", sfx: "thud" }] },
+    { say: "But one morning, he forgot.", scene: "twist", sfx: "thud-1" }] },
   tech: { voice: { engine: "auto", say: "Samantha", rate: 195 }, lines: [
-    { say: "Your phone does this ten thousand times a day.", scene: "hook", sfx: "pop" },
+    { say: "Your phone does this ten thousand times a day.", scene: "hook", sfx: "click-soft-1" },
     { say: "Here is what actually happens.", scene: "explain" }] },
   doc: { voice: { engine: "auto", say: "Daniel", rate: 180 }, lines: [
     { say: "In 1928, a scientist left a dish out over the holidays.", scene: "hook" },
-    { say: "When he came back, it had changed the world.", scene: "reveal", sfx: "ding" }] },
+    { say: "When he came back, it had changed the world.", scene: "reveal", sfx: "notification-knock" }] },
   kids: { voice: { engine: "auto", say: "Samantha", rate: 180 }, lines: [
-    { say: "Did you know an octopus has three hearts?", scene: "hook", sfx: "boing" },
-    { say: "Let's count them together!", scene: "count", sfx: "pop" }] },
+    { say: "Did you know an octopus has three hearts?", scene: "hook", sfx: "boing-1" },
+    { say: "Let's count them together!", scene: "count", sfx: "click-soft-1" }] },
   ricks: { voice: { engine: "auto", say: "Daniel", rate: 200 }, lines: [
-    { say: "In 1859, America and Britain nearly went to war over one pig.", scene: "hook", sfx: "thud" },
-    { say: "Both countries claimed the same small island.", scene: "island", sfx: "pop" },
+    { say: "In 1859, America and Britain nearly went to war over one pig.", scene: "hook", sfx: "thud-1" },
+    { say: "Both countries claimed the same small island.", scene: "island", sfx: "click-soft-1" },
     { say: "One morning, an American farmer caught a British company's pig eating his potatoes.", scene: "potatoes" },
-    { say: "So he shot it.", scene: "shot", sfx: "thud" },
-    { say: "He offered ten dollars. The British wanted one hundred.", scene: "money", sfx: "ding" },
-    { say: "America sent soldiers. Britain sent three warships.", scene: "armies", sfx: "swish" },
+    { say: "So he shot it.", scene: "shot", sfx: "thud-1" },
+    { say: "He offered ten dollars. The British wanted one hundred.", scene: "money", sfx: "notification-knock" },
+    { say: "America sent soldiers. Britain sent three warships.", scene: "armies", sfx: "whoosh-swipe-1" },
     { say: "By August, four hundred and sixty one Americans faced over two thousand British troops.", scene: "standoff" },
-    { say: "Then the British admiral refused to start a war over a pig.", scene: "admiral", sfx: "boing" },
+    { say: "Then the British admiral refused to start a war over a pig.", scene: "admiral", sfx: "boing-1" },
     { say: "So both armies stayed. For twelve years.", scene: "stayed" },
-    { say: "The only casualty was the pig.", scene: "casualty", sfx: "ding" },
-    { say: "And park rangers there still raise the British flag.", scene: "flag", sfx: "pop" }] },
+    { say: "The only casualty was the pig.", scene: "casualty", sfx: "notification-knock" },
+    { say: "And park rangers there still raise the British flag.", scene: "flag", sfx: "click-soft-1" }] },
 };
 STARTERS.toon3d = STARTERS.ricks;
 STARTERS.roblox = { voice: { engine: "auto", say: "Daniel", rate: 215, elevenlabs: "TX3LPaxmHKxFdv7VOQHJ", speed: 1.1 }, lines: [
-    { say: "In this world, the number on your chest shows how many of your friends are fake.", scene: "hook", sfx: "pop" },
+    { say: "In this world, the number on your chest shows how many of your friends are fake.", scene: "hook", sfx: "click-soft-1" },
     { say: "Mia has two. Pretty normal.", scene: "mia" },
-    { say: "Jake has forty one. He has no idea.", scene: "jake", sfx: "boing" },
-    { say: "But this morning, Noah woke up with a zero.", scene: "wake", sfx: "ding" },
-    { say: "Zero fake friends. Not a single one.", scene: "cheer", sfx: "pop" },
-    { say: "He ran to school to show everyone.", scene: "run", sfx: "swish" },
+    { say: "Jake has forty one. He has no idea.", scene: "jake", sfx: "boing-1" },
+    { say: "But this morning, Noah woke up with a zero.", scene: "wake", sfx: "notification-knock" },
+    { say: "Zero fake friends. Not a single one.", scene: "cheer", sfx: "click-soft-1" },
+    { say: "He ran to school to show everyone.", scene: "run", sfx: "whoosh-swipe-1" },
     { say: "Nobody even looked at him.", scene: "nobody" },
     { say: "He waved at the kids by the lockers. They walked away.", scene: "lockers" },
     { say: "That's when Noah got it.", scene: "realize" },
-    { say: "To have fake friends, you need friends first.", scene: "punch", sfx: "thud" },
+    { say: "To have fake friends, you need friends first.", scene: "punch", sfx: "thud-1" },
     { say: "The next day, a new kid sat next to him.", scene: "newkid" },
-    { say: "And his number went up to one.", scene: "one", sfx: "ding" }] };
+    { say: "And his number went up to one.", scene: "one", sfx: "notification-knock" }] };
 STARTERS.blocky = STARTERS.roblox;
 STARTERS.toon2d = { voice: { engine: "auto", say: "Daniel", rate: 210, elevenlabs: "TX3LPaxmHKxFdv7VOQHJ", speed: 1.1 }, capmode: "word", lines: [
     { say: "You can now make viral 2D toon reels from one line.", scene: "hook" },
-    { say: "Speed lines. Smears. Impact frames.", scene: "fx", sfx: "whip" },
+    { say: "Speed lines. Smears. Impact frames.", scene: "fx", sfx: "whoosh-fast-2" },
     { say: "Your own agent, who finishes the boring stuff in one hit.", scene: "kill" },
     { say: "It writes the script, records the voice and times every hit to the word.", scene: "how" },
     { say: "And it's free.", scene: "end" }],
   // word-timed hits: combos (kill-*, impact, powerup) expand into whip + hit + boom layers, see SFX_COMBO
   sfx: [{ at: "toon", name: "powerup", gain: -6 }, { at: "smears", name: "slash", gain: -8 }, { at: "impact", name: "impact", gain: -5 },
-    { at: "finishes", name: "kill-katana", gain: -4 }, { at: "script", name: "pop" }, { at: "voice", name: "pop" }, { at: "word", name: "impact", gain: -8 },
+    { at: "finishes", name: "kill-katana", gain: -4 }, { at: "script", name: "click-soft-1" }, { at: "voice", name: "click-soft-1" }, { at: "word", name: "impact", gain: -8 },
     { at: "free", name: "impact", gain: -4 }, { at: "free", name: "stamp", gain: -6 }] };
 STARTERS.impact = STARTERS.toon2d;
 STARTERS.paper2d = { voice: { engine: "auto", say: "Samantha", rate: 200, speed: 1.1 }, capmode: "word", lines: [
     { say: "Your iPhone can read any screen out loud, for free.", scene: "hook" },
     { say: "Open Settings, Accessibility, then Spoken Content.", scene: "steps" },
-    { say: "Turn on Speak Screen.", scene: "toggle", sfx: "pop" },
-    { say: "Now swipe down from the top with two fingers, on any page.", scene: "swipe", sfx: "whoosh" },
-    { say: "And it reads the whole thing to you.", scene: "payoff", sfx: "ding" }] };
+    { say: "Turn on Speak Screen.", scene: "toggle", sfx: "click-soft-1" },
+    { say: "Now swipe down from the top with two fingers, on any page.", scene: "swipe", sfx: "whoosh-fast-1" },
+    { say: "And it reads the whole thing to you.", scene: "payoff", sfx: "notification-knock" }] };
 STARTERS.paper = STARTERS.paper2d;
 STARTERS.motion = { voice: { engine: "auto", say: "Samantha", rate: 195, elevenlabs: "nPczCjzI2devNBz1zQrb", speed: 1.05 }, overlap: 0.4,
   emph: ["sentence", "roll", "space", "word", "pastel", "free"], box: ["data", "free"], lines: [
@@ -170,8 +171,8 @@ STARTERS.motion = { voice: { engine: "auto", say: "Samantha", rate: 195, elevenl
     { say: "Captions that land word by word.", scene: "words" },
     { say: "A floating video player on soft pastel.", scene: "player" },
     { say: "No After Effects. And it's free.", scene: "end" }],
-  sfx: [{ at: "sentence", name: "type", gain: -12 }, { at: "roll", name: "click", gain: -10 }, { at: "tilted", name: "whoosh", gain: -10 },
-    { at: "float", name: "pop", gain: -12 }, { at: "word", name: "pop", gain: -12 }, { at: "floating", name: "pop", gain: -12 }, { at: "free", name: "ding", gain: -8 }] };
+  sfx: [{ at: "sentence", name: "typing-short", gain: -12 }, { at: "roll", name: "tap-1", gain: -10 }, { at: "tilted", name: "whoosh-air-2", gain: -10 },
+    { at: "float", name: "click-soft-1", gain: -12 }, { at: "word", name: "click-soft-1", gain: -12 }, { at: "floating", name: "click-soft-1", gain: -12 }, { at: "free", name: "notification-knock", gain: -8 }] };
 STARTERS.ui = STARTERS.motion; STARTERS.infographic = STARTERS.motion;
 function newReel(slug) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) die("slug must be lowercase letters, numbers and dashes");
@@ -316,18 +317,18 @@ const SFX = {
   whoosh(len = 0.5, seed = 1) { const n = Math.floor(SR * len), r = rng(seed), o = new Float32Array(n); let lp = 0, lp2 = 0;
     for (let i = 0; i < n; i++) { const x = i / n, env = Math.sin(Math.PI * Math.pow(x, 0.7)) ** 2, c = 0.02 + 0.25 * Math.sin(Math.PI * x); lp += c * (r() - lp); lp2 += c * (lp - lp2); o[i] = (lp - lp2 * 0.6) * env; } return o; },
   swish() { return SFX.whoosh(0.26, 7); },
-  pop() { const n = Math.floor(SR * 0.14), o = new Float32Array(n); let ph = 0;
-    for (let i = 0; i < n; i++) { const x = i / n, f = 520 * Math.pow(0.32, x); ph += (2 * Math.PI * f) / SR; o[i] = Math.sin(ph) * Math.exp(-x * 6) * Math.min(1, i / 60); } return o; },
+  pop() { return SFX.knock(640, 0.012); }, // old name: now a soft woody click (bubbly pops are banned)
+  knock(f = 640, tau = 0.012) { const n = Math.floor(SR * 0.06), r = rng(4), o = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const t = i / SR; o[i] = (Math.sin(2 * Math.PI * f * t) * Math.exp(-t / tau) + 0.6 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t / (tau / 3.2)) + r() * 0.35 * Math.exp(-t / 0.0015)) * Math.min(1, i / 20); } return o; },
   click() { const n = Math.floor(SR * 0.04), r = rng(3), o = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = i / n; o[i] = (r() * 0.5 + Math.sin((2 * Math.PI * 1800 * i) / SR)) * Math.exp(-x * 14); } return o; },
   thud() { const n = Math.floor(SR * 0.4), r = rng(5), o = new Float32Array(n); let ph = 0;
     for (let i = 0; i < n; i++) { const x = i / n, f = 95 * Math.pow(0.45, x); ph += (2 * Math.PI * f) / SR; o[i] = Math.sin(ph) * Math.exp(-x * 5) + r() * Math.exp(-x * 40) * 0.4; } return o; },
-  ding() { const n = Math.floor(SR * 0.7), o = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const t = i / SR, x = i / n; o[i] = (Math.sin(2 * Math.PI * 880 * t) + 0.45 * Math.sin(2 * Math.PI * 1320 * t) + 0.2 * Math.sin(2 * Math.PI * 1760 * t)) * Math.exp(-x * 7) * Math.min(1, i / 100); } return o; },
+  ding() { const n = Math.floor(SR * 0.24), o = new Float32Array(n), a = SFX.knock(520, 0.028), b = SFX.knock(690, 0.028), at = Math.floor(SR * 0.11); // two knocks, no chime
+    for (let i = 0; i < a.length; i++) { o[i] += a[i]; if (at + i < n) o[at + i] += b[i]; } return o; },
   boing() { const n = Math.floor(SR * 0.45), o = new Float32Array(n); let ph = 0;
     for (let i = 0; i < n; i++) { const x = i / n, f = 180 + 220 * x + 40 * Math.sin(x * 60); ph += (2 * Math.PI * f) / SR; o[i] = Math.sin(ph) * Math.exp(-x * 4) * Math.min(1, i / 80); } return o; },
-  riser() { const n = Math.floor(SR * 1.2), r = rng(9), o = new Float32Array(n); let ph = 0, lp = 0;
-    for (let i = 0; i < n; i++) { const x = i / n, f = 180 + 520 * x * x; ph += (2 * Math.PI * f) / SR; lp += 0.08 * (r() - lp); o[i] = (Math.sin(ph) * 0.35 + lp * 1.5) * x * x * Math.min(1, (n - i) / 600); } return o; },
+  riser() { return SFX.whoosh(1.0, 9); }, // old name: a noise swell now (no rising tones)
   type() { const n = Math.floor(SR * 0.5), o = new Float32Array(n), c = SFX.click();
     [0, 0.09, 0.16, 0.27, 0.35].forEach((t, k) => { const at = Math.floor(t * SR); for (let i = 0; i < c.length && at + i < n; i++) o[at + i] += c[i] * (0.6 + 0.4 * (k % 2)); }); return o; },
 };
@@ -367,6 +368,26 @@ const SFX_COMBO = {
   "kill-beam": [["charge", -1.0, -4], ["zap", -0.04, -2], ["boom", 0, 0]],
   powerup: [["charge", -1.2, -3], ["hit", 0, 0], ["boom", 0, 0]],
 };
+// The free SFX pack: <repo>/sfx/<folder>/<name>.wav, 60 sounds, all synthesised by us, CC0. Used by default.
+// Set REEL_SFX_PACK to another folder of <folder>/<name>.wav files to use your own, or "sfxPack": false in reel.json for the code sounds above.
+const PACK_DIR = process.env.REEL_SFX_PACK || path.join(HERE, "..", "..", "..", "sfx");
+// old names -> pack sounds (no bubbly pops, no chimes, no risers)
+const PACK_ALIAS = { pop: "click-soft-1", click: "click-soft-2", ding: "notification-knock", swish: "whoosh-swipe-1", whoosh: "whoosh-fast-1",
+  thud: "thud-1", boing: "boing-1", type: "typing-short", riser: "whoosh-slow-1" };
+function packIndex() {
+  const m = {}; if (!fs.existsSync(PACK_DIR)) return m;
+  for (const dir of fs.readdirSync(PACK_DIR)) { const p = path.join(PACK_DIR, dir); if (!fs.statSync(p).isDirectory()) continue;
+    for (const f of fs.readdirSync(p)) if (f.endsWith(".wav")) m[f.slice(0, -4)] = path.join(p, f); }
+  return m;
+}
+function sfxList() {
+  const pack = packIndex(), by = {};
+  for (const [k, f] of Object.entries(pack)) (by[path.basename(path.dirname(f))] ||= []).push(k);
+  if (!Object.keys(by).length) console.log(`no SFX pack at ${PACK_DIR} (using the code sounds)`);
+  for (const [dir, names] of Object.entries(by)) console.log(`${dir}/  ${names.sort().join("  ")}`);
+  console.log(`old names: ${Object.entries(PACK_ALIAS).map(([a, b]) => `${a}->${b}`).join("  ")}`);
+  console.log(`code sounds: ${Object.keys(SFX).join("  ")}\ncombos: ${Object.keys(SFX_COMBO).join("  ")}`);
+}
 function makeSfx(dir) {
   fs.mkdirSync(dir, { recursive: true });
   for (const [k, fn] of Object.entries(SFX)) { const f = path.join(dir, k + ".wav"); if (!fs.existsSync(f)) wav(f, fn()); }
@@ -408,11 +429,16 @@ function mix(d) {
   reel.lines.forEach((L, i) => { [].concat(L.sfx || []).forEach((n) => cues.push({ name: n, t: timing.lines[i].s - 0.02, gain: -9 })); });
   (reel.sfx || []).forEach((c) => cues.push({ name: c.name, t: wordTime(words, c.at, c.after || 0) + (c.offset || 0), gain: c.gain ?? -9 }));
   for (let i = cues.length - 1; i >= 0; i--) { const c = cues[i], combo = SFX_COMBO[c.name]; if (combo) cues.splice(i, 1, ...combo.map(([name, dt, g]) => ({ name, t: c.t + dt, gain: c.gain + g }))); }
-  for (const c of cues) if (!SFX[c.name]) die(`unknown sfx "${c.name}". Have: ${Object.keys(SFX).join(", ")}, ${Object.keys(SFX_COMBO).join(", ")}`);
+  const pack = reel.sfxPack === false ? {} : packIndex();
+  for (const c of cues) {
+    const nm = String(c.name).split("/").pop();
+    c.file = pack[nm] || pack[PACK_ALIAS[nm]] || (SFX[nm] ? path.join(sfxDir, nm + ".wav") : null);
+    if (!c.file) die(`unknown sfx "${c.name}". Run "node reel.mjs sfx" for the list.`);
+  }
   const D = timing.D, args = ["-y", "-v", "error", "-i", path.join(d, "vo.wav")];
   const parts = [`[0]apad=whole_dur=${D},atrim=0:${D}[vo]`]; let ins = 1;
   const labels = ["[vo]"];
-  cues.forEach((c, k) => { args.push("-i", path.join(sfxDir, c.name + ".wav")); const ms = Math.max(0, Math.round(c.t * 1000)); parts.push(`[${ins}]adelay=${ms}|${ms},volume=${c.gain}dB[c${k}]`); labels.push(`[c${k}]`); ins++; });
+  cues.forEach((c, k) => { args.push("-i", c.file); const ms = Math.max(0, Math.round(c.t * 1000)); parts.push(`[${ins}]adelay=${ms}|${ms},volume=${c.gain}dB[c${k}]`); labels.push(`[c${k}]`); ins++; });
   let bus = `${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first[pre]`;
   parts.push(bus);
   let last = "[pre]";
@@ -624,7 +650,7 @@ function qa(d) {
 
 // ---------- main ----------
 const [cmd, arg] = process.argv.slice(2);
-const T = { doctor, new: () => newReel(arg), voice: () => voice(reelDir(arg)), mix: () => mix(reelDir(arg)), build: () => build(reelDir(arg)), snap: () => snap(reelDir(arg)), render: () => render(reelDir(arg)), qa: () => qa(reelDir(arg)),
+const T = { doctor, sfx: sfxList, new: () => newReel(arg), voice: () => voice(reelDir(arg)), mix: () => mix(reelDir(arg)), build: () => build(reelDir(arg)), snap: () => snap(reelDir(arg)), render: () => render(reelDir(arg)), qa: () => qa(reelDir(arg)),
   all: async () => { const d = reelDir(arg); await voice(d); mix(d); build(d); render(d); qa(d); } };
 if (!T[cmd]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 12).map((l) => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(cmd ? 1 : 0); }
 await T[cmd]();
