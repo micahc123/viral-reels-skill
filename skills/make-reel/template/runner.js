@@ -9,7 +9,9 @@
     if (sc.s > 0.01) tl.fromTo(scene, { scale: 1.07 }, { scale: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, sc.s);
   });
 
-  if (CAPTIONS) {
+  // a style kit can bring its own captions (window.STYLECAPS); otherwise the default chunked captions below
+  if (CAPTIONS && typeof window.STYLECAPS === "function") window.STYLECAPS(document.getElementById("caps"));
+  else if (CAPTIONS) {
     const caps = document.getElementById("caps"), chunks = []; let cur = [];
     const cs = getComputedStyle(document.getElementById("root"));
     const ON = (cs.getPropertyValue("--capon") || cs.getPropertyValue("--accent2")).trim() || "#ffd23f";

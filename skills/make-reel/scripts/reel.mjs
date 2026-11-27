@@ -2,7 +2,7 @@
 // viral-reels: one idea -> a finished 9:16 reel. Zero npm installs: Node 18+, ffmpeg, and npx (HyperFrames renders the HTML).
 //
 //   node reel.mjs doctor                      check your machine and which voice engine will be used
-//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox|toon2d|paper2d]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
+//   node reel.mjs new <slug> [--style cartoon|tech|doc|kids|ricks|roblox|toon2d|paper2d|motion]   start reels/<slug>/ (reel.json + scenes.js, or story.js for 3D styles)
 //   node reel.mjs voice <dir>                 voice every line (ElevenLabs > Fish > free system voice) + word timings
 //   node reel.mjs mix <dir>                   synth SFX, place them, add optional music, master to -14 LUFS
 //   node reel.mjs build <dir>                 write <dir>/index.html (the HyperFrames composition)
@@ -21,10 +21,16 @@ const TEMPLATE = path.join(HERE, "..", "template");
 // 3D styles live in their own skill folder next to this one (skills/style-<name>/template), so the CLI can route to them by style name
 const STYLE3D = { ricks: "style-ricks", toon3d: "style-ricks", roblox: "style-roblox", blocky: "style-roblox" };
 // 2D add-on styles: scenes.js as usual, plus the style's own kit (skills/style-<name>/template) loaded before scenes.js
-const STYLE2D = { toon2d: "style-toon2d", impact: "style-toon2d", paper2d: "style-toon2d", paper: "style-toon2d" };
+// [skill folder, kit name (template/<kit>.js + .css), starter file]
+const STYLE2D = {
+  toon2d: ["style-toon2d", "toon2d", "scenes.js"], impact: ["style-toon2d", "toon2d", "scenes.js"],
+  paper2d: ["style-toon2d", "toon2d", "paper.js"], paper: ["style-toon2d", "toon2d", "paper.js"],
+  motion: ["style-motion", "motion", "scenes.js"], ui: ["style-motion", "motion", "scenes.js"], infographic: ["style-motion", "motion", "scenes.js"],
+};
 const style2dDir = (style) => {
-  const dir = path.join(HERE, "..", "..", STYLE2D[style], "template");
-  if (!fs.existsSync(path.join(dir, "toon2d.js"))) die(`style "${style}" needs the ${STYLE2D[style]} skill next to make-reel (missing ${dir})`);
+  const [skill, kitName] = STYLE2D[style];
+  const dir = path.join(HERE, "..", "..", skill, "template");
+  if (!fs.existsSync(path.join(dir, kitName + ".js"))) die(`style "${style}" needs the ${skill} skill next to make-reel (missing ${dir})`);
   return dir;
 };
 const style3dDir = (style) => {
@@ -156,6 +162,17 @@ STARTERS.paper2d = { voice: { engine: "auto", say: "Samantha", rate: 200, speed:
     { say: "Now swipe down from the top with two fingers, on any page.", scene: "swipe", sfx: "whoosh" },
     { say: "And it reads the whole thing to you.", scene: "payoff", sfx: "ding" }] };
 STARTERS.paper = STARTERS.paper2d;
+STARTERS.motion = { voice: { engine: "auto", say: "Samantha", rate: 195, elevenlabs: "nPczCjzI2devNBz1zQrb", speed: 1.05 }, overlap: 0.4,
+  emph: ["sentence", "roll", "space", "word", "pastel", "free"], box: ["data", "free"], lines: [
+    { say: "You can now make motion reels like this from one sentence.", scene: "hook" },
+    { say: "Clean data stories, with numbers that roll.", scene: "data" },
+    { say: "Tilted 3D cards that float in space.", scene: "cards" },
+    { say: "Captions that land word by word.", scene: "words" },
+    { say: "A floating video player on soft pastel.", scene: "player" },
+    { say: "No After Effects. And it's free.", scene: "end" }],
+  sfx: [{ at: "sentence", name: "type", gain: -12 }, { at: "roll", name: "click", gain: -10 }, { at: "tilted", name: "whoosh", gain: -10 },
+    { at: "float", name: "pop", gain: -12 }, { at: "word", name: "pop", gain: -12 }, { at: "floating", name: "pop", gain: -12 }, { at: "free", name: "ding", gain: -8 }] };
+STARTERS.ui = STARTERS.motion; STARTERS.infographic = STARTERS.motion;
 function newReel(slug) {
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) die("slug must be lowercase letters, numbers and dashes");
   const style = flag("style", "cartoon");
@@ -166,6 +183,7 @@ function newReel(slug) {
   const st = STARTERS[style];
   writeJSON(path.join(d, "reel.json"), {
     title: slug.replace(/-/g, " "), style, voice: st.voice, captions: true, tail: 1.0, gap: 0.12, ...(st.capmode ? { capmode: st.capmode } : {}),
+    ...(st.overlap ? { overlap: st.overlap } : {}), ...(st.emph ? { emph: st.emph } : {}), ...(st.box ? { box: st.box } : {}),
     lines: st.lines, sfx: st.sfx || [], music: null, coverAt: 0.6,
     caption: "Write the Instagram caption here. First line = the hook.", hashtags: ["#animation", "#reels"],
   });
@@ -177,9 +195,10 @@ function newReel(slug) {
     return;
   }
   if (STYLE2D[style]) {
-    const starter = path.join(style2dDir(style), "..", "starter", /^paper/.test(style) ? "paper.js" : "scenes.js");
+    const starter = path.join(style2dDir(style), "..", "starter", STYLE2D[style][2]);
     fs.copyFileSync(starter, path.join(d, "scenes.js"));
-    console.log(`created ${d}\n  edit reel.json (lines) and scenes.js (one SC["id"] per scene, T.* for the toon kit), then: node reel.mjs all ${path.relative(process.cwd(), d)}`);
+    const kitVar = STYLE2D[style][1] === "motion" ? "M.* for the motion kit" : "T.* for the toon kit";
+    console.log(`created ${d}\n  edit reel.json (lines) and scenes.js (one SC["id"] per scene, ${kitVar}), then: node reel.mjs all ${path.relative(process.cwd(), d)}`);
     return;
   }
   fs.writeFileSync(path.join(d, "scenes.js"), `// One function per scene id in reel.json. ({ cam, scene, s, e, lines }) -> add things to cam, animate them on tl.
@@ -417,15 +436,19 @@ function build(d) {
   const kit = path.join(d, "_kit"); fs.rmSync(kit, { recursive: true, force: true });
   fs.cpSync(TEMPLATE, kit, { recursive: true });
   const style = reel.style || "cartoon", D = timing.D;
-  const s2d = STYLE2D[style] ? style2dDir(style) : null;
+  const s2d = STYLE2D[style] ? style2dDir(style) : null, kitName = s2d ? STYLE2D[style][1] : "";
   if (s2d) fs.cpSync(s2d, path.join(kit, "style"), { recursive: true });
   const scenes = sceneList(reel, timing, words);
+  // these ids are taken by the page itself (captions, end overlay); a scene with one of them would break the captions
+  for (const s of scenes) if (["root", "caps", "capclip", "finish", "finclip"].includes(s.id)) die(`scene id "${s.id}" is reserved: rename it in reel.json and scenes.js`);
   const src = fs.readFileSync(path.join(d, "scenes.js"), "utf8");
   for (const s of scenes) if (!src.includes(`SC["${s.id}"]`) && !src.includes(`SC.${s.id} `) && !src.includes(`SC.${s.id}=`)) console.warn(`WARN scenes.js has no SC["${s.id}"]`);
   for (const s of scenes) if (s.e - s.s > 6) console.warn(`WARN scene ${s.id} runs ${(s.e - s.s).toFixed(1)} s: split it or keep it moving (nothing should sit still over ~3 s)`);
   const vars = Object.entries(reel.theme || {}).map(([k, v]) => `--${k}:${v};`).join("");
   const bg = reel.background === false ? "" : `<div class="bg-${style}"></div>`;
-  const clips = scenes.map((s, i) => `    <div id="${s.id}" class="clip" data-start="${s.s.toFixed(3)}" data-duration="${(s.e - s.s).toFixed(3)}" data-track-index="${(i % 2) + 1}" style="position:absolute;inset:0"><div class="scene">${bg}<div class="cam"></div></div></div>`).join("\n");
+  // "overlap": seconds each scene stays on under the next one, so transitions (e.g. the motion style's iris) have something to open over
+  const ov = Math.max(0, Math.min(1, Number(reel.overlap) || 0));
+  const clips = scenes.map((s, i) => `    <div id="${s.id}" class="clip" data-start="${s.s.toFixed(3)}" data-duration="${(Math.min(D, s.e + (i < scenes.length - 1 ? ov : 0)) - s.s).toFixed(3)}" data-track-index="${(i % 2) + 1}" style="position:absolute;inset:0"><div class="scene">${bg}<div class="cam"></div></div></div>`).join("\n");
   fs.writeFileSync(path.join(d, "index.html"), `<!doctype html>
 <html lang="en">
 <head>
@@ -433,7 +456,7 @@ function build(d) {
   <meta name="viewport" content="width=1080, height=1920" />
   <title>${(reel.title || "reel").replace(/</g, "")}</title>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <link rel="stylesheet" href="_kit/kit.css" />${s2d ? `\n  <link rel="stylesheet" href="_kit/style/toon2d.css" />` : ""}
+  <link rel="stylesheet" href="_kit/kit.css" />${s2d ? `\n  <link rel="stylesheet" href="_kit/style/${kitName}.css" />` : ""}
   <style>#root{${vars}}${reel.css || ""}</style>
 </head>
 <body>
@@ -448,8 +471,9 @@ ${clips}
     window.SCENES = ${JSON.stringify(scenes.map(({ id, s, e, lines }) => ({ id, s, e, lines })))};
     window.CAPTIONS = ${reel.captions !== false};
     window.CAPMODE = "${reel.capmode || ""}";
+    window.CAPOPTS = ${JSON.stringify({ emph: reel.emph || [], box: reel.box || [] })};
   </script>
-  <script src="_kit/kit.js"></script>${s2d ? `\n  <script src="_kit/style/toon2d.js"></script>` : ""}
+  <script src="_kit/kit.js"></script>${s2d ? `\n  <script src="_kit/style/${kitName}.js"></script>` : ""}
   <script src="scenes.js"></script>
   <script src="_kit/runner.js"></script>
 </body>

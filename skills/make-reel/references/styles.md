@@ -68,6 +68,14 @@ Set `"style"` in reel.json. Each style sets colours, fonts and a background. Eve
 - Sound: `pop` on each card, `ding` on the result, a soft `whoosh` on gestures. No impact frames.
 - Good for: phone and app tips, calm how-tos, "did you know" facts.
 
+## motion: UI motion infographic
+- Look: off-white grid, plain white, near-black or warm beige grounds, and a soft pastel wash for the player; one violet accent; clean sans-serif with an italic serif on stressed words.
+- Picture: `scenes.js` with the motion kit `M` (`M.ground`, `M.counter`, `M.bars`, `M.line`, `M.donut`, `M.card` + `M.tilt`, `M.prompt`, `M.cursor`, `M.player`, `M.iris`). Full guide: the `style-motion` skill (`skills/style-motion/SKILL.md`, `docs/api.md`, `docs/story.md`).
+- Scenes: one hero per scene (a number, a chart, a card group, the player), joined by circle wipes or defocus cuts, light and dark grounds alternating.
+- Captions: drawn by the kit at the top, word by word. Set `"emph"` (serif words) and `"box"` (boxed words) in reel.json, and keep `"overlap": 0.4`.
+- Sound: quiet `type`, `click`, `pop`, `ding` (gain -10 to -14). Voice: calm and clear, `"speed": 1.05`.
+- Good for: "you can now..." tool launches, data stories built on one number, app and SaaS promos, before/after workflows.
+
 ## Any other style
 - Change the colours: `"theme": { "bg": "#111", "bg2": "#222", "ink": "#fff", "accent": "#ff3d7f" }`.
 - Draw your own world: `"background": false`, then add your own layers in each scene (gradients, SVG hills, a room).
