@@ -1,0 +1,12 @@
+{
+  "name": "viral-reels",
+  "owner": { "name": "Megamedia Labs" },
+  "plugins": [
+    {
+      "name": "viral-reels",
+      "source": "./",
+      "description": "One idea in, a finished animated 9:16 reel out. Plus viral-format ideas and Instagram posting.",
+      "version": "1.0.0"
+    }
+  ]
+}

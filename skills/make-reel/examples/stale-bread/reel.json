@@ -1,0 +1,24 @@
+{
+  "title": "Your fridge is ruining your bread",
+  "style": "cartoon",
+  "voice": { "engine": "auto", "say": "Samantha", "rate": 200 },
+  "captions": true,
+  "tail": 1.0,
+  "gap": 0.1,
+  "lines": [
+    { "say": "Your fridge is making your bread go stale faster.", "scene": "hook", "sfx": "thud" },
+    { "say": "Stale bread isn't dry. It's crystals.", "scene": "crystals", "sfx": "pop" },
+    { "say": "As bread cools, the starch inside slowly packs back into hard little crystals.", "scene": "zoom" },
+    { "say": "And cold speeds that up. In the fridge, bread goes stale about three times faster.", "scene": "cold" },
+    { "say": "The freezer is so cold the starch can't move at all, so it stays soft.", "scene": "freezer", "sfx": "ding" },
+    { "say": "So keep it on the counter, or freeze it. Never the fridge.", "scene": "rule" }
+  ],
+  "sfx": [
+    { "at": "three", "after": 10, "name": "pop" },
+    { "at": "Never", "name": "thud", "gain": -6 }
+  ],
+  "music": null,
+  "coverAt": 0.7,
+  "caption": "Your fridge is the worst place for bread 🍞\nStale isn't dry, it's starch turning back into crystals, and cold makes that happen about 3x faster. Counter or freezer. Never the fridge.\n\nMade with a free Claude Code skill.",
+  "hashtags": ["#bread", "#foodscience", "#kitchenhacks", "#animation"]
+}

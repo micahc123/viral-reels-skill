@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+reels/
+ideas/
+.hyperframes/
+.DS_Store

@@ -1,0 +1,40 @@
+# Style recipes
+
+Set `"style"` in reel.json. Each style sets colours, fonts and a background. Everything else is in your scenes.
+
+## cartoon: story with characters
+- Look: sky gradient, green ground, ink-outlined flat shapes, bean or prop characters with faces.
+- Scenes: a character in a place, a "zoom in" circle to explain, a big number, a closing rule card.
+- Motion: hops, squash and stretch (`K.hop`), talking mouths (`K.talk`), blinking, clouds drifting.
+- Sound: `pop` on entrances, `thud` on bad news, `boing` for jokes, `ding` on the answer.
+- Voice: warm and quick (say: Samantha 195-205; ElevenLabs: a friendly narrator).
+- Good for: "why does X happen", food and home science, history told as a story, fables.
+
+## tech: explainer
+- Look: near-black ground with a faint grid, Archivo Black titles, Inter body text, a mint accent.
+- Scenes: app windows (`K.win`), terminals typing (`K.win({term:true})` + `K.type`), arrows between boxes (`K.arrow` + `K.draw`), bar charts (`K.bars`), counters.
+- Motion: snappy slides (`K.in`), typewriter text, numbers counting up, small camera pushes.
+- Sound: `click`/`type` on typing, `swish` between steps, `riser` before the reveal.
+- Voice: clear and fast. Short sentences.
+- Good for: "how X works", tool demos, "3 steps to...", before/after.
+
+## doc: mini documentary
+- Look: dark warm vignette, Fraunces serif titles, sepia cards, a gold accent. Use `photo` frames with your own or public-domain images, plus slow Ken Burns moves.
+- Scenes: a date stamp (`K.count` on a year), a map or photo with a slow pan, a quote card, a timeline bar.
+- Motion: slow. Long pushes, fades, one punch at the twist.
+- Sound: low `thud` on the twist, soft `whoosh` between eras. Add music only if you own it.
+- Voice: calm and lower (say: Daniel 175-185).
+- Good for: "the story of...", inventions, mysteries, "this happened 100 years ago today".
+
+## kids: simple animation for children
+- Look: pastel paper, round Fredoka type, big friendly characters, bright accents.
+- Scenes: count along (one thing pops per spoken number), colour or shape reveals, a character asks a question and the answer pops.
+- Motion: bouncy (`back.out`), everything pops, nothing scary or fast-flashing.
+- Sound: `boing`, `pop`, `ding`. Keep it soft.
+- Voice: slow and warm (say: Samantha 170-180). Simple words, one fact per line.
+- Good for: animal facts, counting, letters, "why is the sky blue".
+
+## Any other style
+- Change the colours: `"theme": { "bg": "#111", "bg2": "#222", "ink": "#fff", "accent": "#ff3d7f" }`.
+- Draw your own world: `"background": false`, then add your own layers in each scene (gradients, SVG hills, a room).
+- Change the captions: `"theme": { "capon": "#00e0ff", "capfont": "Inter", "captransform": "uppercase" }`, or `"captions": false`.
