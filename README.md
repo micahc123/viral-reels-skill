@@ -14,7 +14,7 @@ See `skills/make-reel/examples/stale-bread/` for a reel this made from one line:
 ## Install (3 steps)
 1. **Install Node and ffmpeg** (skip any you have):
    - Mac: `brew install node ffmpeg`
-   - Windows: `winget install OpenJS.NodeJS ffmpeg`
+   - Windows: `winget install OpenJS.NodeJS Gyan.FFmpeg`
    - Linux: `sudo apt install nodejs npm ffmpeg espeak-ng`
 2. **Add the plugin in Claude Code.** Type these two lines in Claude Code:
    ```
